@@ -16,7 +16,7 @@ export function PublicSubmission({session,onLogin}){
     if(title.trim().length<3){setMessage('Judul naskah wajib diisi minimal 3 karakter.');return;}
     setBusy(true);setMessage('');
     const id=crypto.randomUUID();
-    const path='community-submissions/'+id+'/'+Date.now()+'.pdf';
+    const path='community-submissions/'+session.user.id+'/'+id+'/'+Date.now()+'.pdf';
     try{
       const up=await supabase.storage.from(BUCKET).upload(path,file,{contentType:'application/pdf',upsert:false});
       if(up.error)throw up.error;

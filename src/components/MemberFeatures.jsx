@@ -3,18 +3,22 @@ import { supabase } from '../lib/supabase';
 import { Heart, Bookmark, Bell, UserPlus, Check } from 'lucide-react';
 
 export function ScriptSocial({scriptId,session,onLogin}){
-  const [liked,setLiked]=useState(false),[saved,setSaved]=useState(false),[likes,setLikes]=useState(0),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+  const [liked,setLiked]=useState(false),[saved,setSaved]=useState(false),[likes,setLikes]=useState(0),[owner,setOwner]=useState(null),[followers,setFollowers]=useState(0),[following,setFollowing]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
   async function load(){
     if(!supabase||!scriptId)return;
     const count=await supabase.from('theatre_script_likes').select('id',{count:'exact',head:true}).eq('script_id',scriptId);
     setLikes(count.count||0);
+    const script=await supabase.from('theatre_scripts').select('created_by').eq('id',scriptId).maybeSingle();
+    const ownerId=script.data?.created_by||null;setOwner(ownerId);
+    if(ownerId){const fc=await supabase.from('theatre_member_follows').select('id',{count:'exact',head:true}).eq('following_id',ownerId);setFollowers(fc.count||0);}
     if(session?.user?.id){
       const [l,f]=await Promise.all([
         supabase.from('theatre_script_likes').select('id').eq('script_id',scriptId).eq('user_id',session.user.id).maybeSingle(),
         supabase.from('theatre_script_favorites').select('id').eq('script_id',scriptId).eq('user_id',session.user.id).maybeSingle()
       ]);
       setLiked(!!l.data);setSaved(!!f.data);
-    }else{setLiked(false);setSaved(false);}
+      if(ownerId&&ownerId!==session.user.id){const follow=await supabase.from('theatre_member_follows').select('id').eq('follower_id',session.user.id).eq('following_id',ownerId).maybeSingle();setFollowing(!!follow.data);}else setFollowing(false);
+    }else{setLiked(false);setSaved(false);setFollowing(false);}
   }
   useEffect(()=>{load();},[scriptId,session?.user?.id]);
   async function toggle(table,active,setActive){
@@ -28,9 +32,11 @@ export function ScriptSocial({scriptId,session,onLogin}){
     else{setActive(!active);if(table==='theatre_script_likes')setLikes(n=>Math.max(0,n+(active?-1:1)));}
     setBusy(false);
   }
+  async function toggleFollow(){if(!session?.user){onLogin?.();return;}if(!owner||owner===session.user.id||busy)return;setBusy(true);const result=following?await supabase.from("theatre_member_follows").delete().eq("follower_id",session.user.id).eq("following_id",owner):await supabase.from("theatre_member_follows").insert({follower_id:session.user.id,following_id:owner});if(result.error)setMessage(result.error.message);else{setFollowing(!following);setFollowers(n=>Math.max(0,n+(following?-1:1)));}setBusy(false);}
   return <div className="script-social">
     <button type="button" className={liked?'social-active':''} disabled={busy} onClick={()=>toggle('theatre_script_likes',liked,setLiked)}><Heart size={16} fill={liked?'currentColor':'none'}/> {liked?'Disukai':'Suka'} · {likes}</button>
     <button type="button" className={saved?'social-active':''} disabled={busy} onClick={()=>toggle('theatre_script_favorites',saved,setSaved)}><Bookmark size={16} fill={saved?'currentColor':'none'}/> {saved?'Tersimpan':'Simpan'}</button>
+    {owner&&owner!==session?.user?.id&&<button type="button" className={following?"social-active":""} disabled={busy} onClick={toggleFollow}><UserPlus size={16}/>{following?"Mengikuti":"Ikuti penulis"} · {followers}</button>}
     {message&&<small role="status">{message}</small>}
   </div>;
 }

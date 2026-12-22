@@ -122,7 +122,7 @@ export function MemberProfile({session,onLogin}){
 }
 
 export function MemberHub({session,onLogin,onOpenScript,initialProfileId,initialTab}){
-  const [tab,setTab]=useState(initialTab||'feed'),[profiles,setProfiles]=useState([]),[scripts,setScripts]=useState([]),[favorites,setFavorites]=useState([]),[following,setFollowing]=useState([]),[followers,setFollowers]=useState([]),[popularity,setPopularity]=useState({}),[search,setSearch]=useState(''),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[initialProfileOpened,setInitialProfileOpened]=useState(false);
+  const [tab,setTab]=useState(initialTab||'feed'),[profiles,setProfiles]=useState([]),[scripts,setScripts]=useState([]),[favorites,setFavorites]=useState([]),[following,setFollowing]=useState([]),[followers,setFollowers]=useState([]),[popularity,setPopularity]=useState({}),[search,setSearch]=useState(''),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[lastOpenedProfileId,setLastOpenedProfileId]=useState(null);
   const uid=session?.user?.id;
   async function load(){
     if(!supabase)return;
@@ -162,7 +162,8 @@ export function MemberHub({session,onLogin,onOpenScript,initialProfileId,initial
     if(uid&&person.id!==uid)await supabase.from('theatre_profile_views').insert({profile_id:person.id,visitor_id:uid});
     else if(!uid)await supabase.from('theatre_profile_views').insert({profile_id:person.id,visitor_id:null});
   }
-  useEffect(()=>{if(!initialProfileId||initialProfileOpened||!profiles.length)return;const person=profiles.find(p=>p.id===initialProfileId);if(person)openProfile(person);setInitialProfileOpened(true);},[initialProfileId,initialProfileOpened,profiles]);
+  useEffect(()=>{if(!initialProfileId||initialProfileId===lastOpenedProfileId||!profiles.length)return;const person=profiles.find(p=>p.id===initialProfileId);if(person){openProfile(person);setLastOpenedProfileId(initialProfileId);}},[initialProfileId,lastOpenedProfileId,profiles]);
+  useEffect(()=>{if(initialTab)setTab(initialTab);if(initialTab==='profile'&&!initialProfileId)setSelected(null);},[initialTab,initialProfileId]);
   async function toggleFollow(person){
     if(!uid){onLogin?.();return;}setBusy(true);setMessage('');
     const exists=following.some(p=>p.id===person.id);

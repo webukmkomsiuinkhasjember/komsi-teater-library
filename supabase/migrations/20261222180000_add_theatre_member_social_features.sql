@@ -25,15 +25,25 @@ alter table public.theatre_script_likes enable row level security;
 alter table public.theatre_script_favorites enable row level security;
 alter table public.theatre_member_follows enable row level security;
 alter table public.theatre_member_notifications enable row level security;
+drop policy if exists "Public can read script like counts" on public.theatre_script_likes;
 create policy "Public can read script like counts" on public.theatre_script_likes for select to anon,authenticated using(true);
+drop policy if exists "Members manage own script likes" on public.theatre_script_likes;
 create policy "Members manage own script likes" on public.theatre_script_likes for all to authenticated using(user_id=(select auth.uid())) with check(user_id=(select auth.uid()));
+drop policy if exists "Members read own favorites" on public.theatre_script_favorites;
 create policy "Members read own favorites" on public.theatre_script_favorites for select to authenticated using(user_id=(select auth.uid()));
+drop policy if exists "Members manage own favorites" on public.theatre_script_favorites;
 create policy "Members manage own favorites" on public.theatre_script_favorites for all to authenticated using(user_id=(select auth.uid())) with check(user_id=(select auth.uid()));
+drop policy if exists "Public can read follow counts" on public.theatre_member_follows;
 create policy "Public can read follow counts" on public.theatre_member_follows for select to anon,authenticated using(true);
+drop policy if exists "Members manage own follows" on public.theatre_member_follows;
 create policy "Members manage own follows" on public.theatre_member_follows for all to authenticated using(follower_id=(select auth.uid())) with check(follower_id=(select auth.uid()));
+drop policy if exists "Members read own notifications" on public.theatre_member_notifications;
 create policy "Members read own notifications" on public.theatre_member_notifications for select to authenticated using(recipient_id=(select auth.uid()));
+drop policy if exists "Members update own notifications" on public.theatre_member_notifications;
 create policy "Members update own notifications" on public.theatre_member_notifications for update to authenticated using(recipient_id=(select auth.uid())) with check(recipient_id=(select auth.uid()));
+drop policy if exists "Public can read member profile cards" on public.profiles;
 create policy "Public can read member profile cards" on public.profiles for select to anon,authenticated using(true);
+drop policy if exists "Users can create own profile" on public.profiles;
 create policy "Users can create own profile" on public.profiles for insert to authenticated with check(id=(select auth.uid()));
 grant select on public.theatre_script_likes,public.theatre_member_follows,public.profiles to anon,authenticated;
 grant select,insert,delete on public.theatre_script_likes,public.theatre_script_favorites,public.theatre_member_follows to authenticated;
@@ -42,11 +52,14 @@ grant update(display_name,bio,avatar_url,updated_at) on public.profiles to authe
 create or replace function public.notify_theatre_script_like() returns trigger language plpgsql security definer set search_path=public as $$
 declare owner_id uuid; begin select created_by into owner_id from public.theatre_scripts where id=new.script_id;
 if owner_id is not null and owner_id<>new.user_id then insert into public.theatre_member_notifications(recipient_id,actor_id,notification_type,script_id) values(owner_id,new.user_id,'script_like',new.script_id); end if; return new; end; $$;
+drop trigger if exists theatre_like_notification on theatre_script_likes;
 create trigger theatre_like_notification after insert on public.theatre_script_likes for each row execute function public.notify_theatre_script_like();
 create or replace function public.notify_theatre_member_follow() returns trigger language plpgsql security definer set search_path=public as $$
 begin insert into public.theatre_member_notifications(recipient_id,actor_id,notification_type) values(new.following_id,new.follower_id,'member_follow'); return new; end; $$;
+drop trigger if exists theatre_follow_notification on theatre_member_follows;
 create trigger theatre_follow_notification after insert on public.theatre_member_follows for each row execute function public.notify_theatre_member_follow();
 create or replace function public.create_theatre_member_profile() returns trigger language plpgsql security definer set search_path=public as $$
 begin insert into public.profiles(id,display_name) values(new.id,coalesce(new.raw_user_meta_data->>'display_name',split_part(new.email,'@',1))) on conflict(id) do nothing; return new; end; $$;
+drop trigger if exists create_theatre_member_profile_after_signup on auth.users;
 create trigger create_theatre_member_profile_after_signup after insert on auth.users for each row execute function public.create_theatre_member_profile();
 revoke all on function public.notify_theatre_script_like(),public.notify_theatre_member_follow(),public.create_theatre_member_profile() from public,anon,authenticated;

@@ -6,7 +6,7 @@ const initials=(name='K')=>String(name).trim().slice(0,1).toUpperCase()||'K';
 const avatarPath=(id)=>'member-avatars/'+id+'/avatar-'+Date.now()+'.webp';
 
 export function ScriptSocial({scriptId,session,onLogin}){
-  const [liked,setLiked]=useState(false),[saved,setSaved]=useState(false),[likes,setLikes]=useState(0),[owner,setOwner]=useState(null),[followers,setFollowers]=useState(0),[following,setFollowing]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+  const [liked,setLiked]=useState(false),[saved,setSaved]=useState(false),[likes,setLikes]=useState(0),[owner,setOwner]=useState(null),[followers,setFollowers]=useState(0),[following,setFollowing]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[shareMessage,setShareMessage]=useState('');
   async function load(){
     if(!supabase||!scriptId)return;
     const [count,script]=await Promise.all([
@@ -35,6 +35,7 @@ export function ScriptSocial({scriptId,session,onLogin}){
     else{setActive(!active);if(table==='theatre_script_likes')setLikes(n=>Math.max(0,n+(active?-1:1)));}
     setBusy(false);
   }
+  async function shareScript(){const url=window.location.href;try{if(navigator.share)await navigator.share({title:'Arsip Naskah KOMSI',text:'Lihat naskah di KOMSI TEATER LIBRARY',url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);setShareMessage('Tautan naskah berhasil disalin.');}else window.prompt('Salin tautan naskah ini:',url);}catch(err){if(err?.name!=='AbortError')setShareMessage('Tautan belum dapat dibagikan.');}}
   async function toggleFollow(){
     if(!session?.user){onLogin?.();return;}
     if(!owner||owner===session.user.id||busy)return;setBusy(true);
@@ -46,12 +47,12 @@ export function ScriptSocial({scriptId,session,onLogin}){
     <button type="button" className={liked?'social-active':''} disabled={busy} onClick={()=>toggle('theatre_script_likes',liked,setLiked)}><Heart size={16} fill={liked?'currentColor':'none'}/> {liked?'Disukai':'Suka'} · {likes}</button>
     <button type="button" className={saved?'social-active':''} disabled={busy} onClick={()=>toggle('theatre_script_favorites',saved,setSaved)}><Bookmark size={16} fill={saved?'currentColor':'none'}/> {saved?'Tersimpan':'Simpan'}</button>
     {owner&&owner!==session?.user?.id&&<button type="button" className={following?'social-active':''} disabled={busy} onClick={toggleFollow}><UserPlus size={16}/>{following?'Mengikuti':'Ikuti penulis'} · {followers}</button>}
-    {message&&<small role="status">{message}</small>}
+    {message&&<small role="status">{message}</small>}<button type="button" onClick={shareScript}>Bagikan naskah ↗</button>{shareMessage&&<small role="status">{shareMessage}</small>}
   </div>;
 }
 
 export function NotificationCenter({session,onOpenScript}){
-  const [open,setOpen]=useState(false),[items,setItems]=useState([]),[profiles,setProfiles]=useState({});
+  const [open,setOpen]=useState(false),[items,setItems]=useState([]),[profiles,setProfiles]=useState({}),[filter,setFilter]=useState('all');
   const unread=items.filter(x=>!x.is_read).length;
   async function load(){
     if(!session?.user?.id||!supabase){setItems([]);return;}
@@ -61,7 +62,7 @@ export function NotificationCenter({session,onOpenScript}){
     if(ids.length){const p=await supabase.from('profiles').select('id,display_name,avatar_url').in('id',ids);if(!p.error)setProfiles(Object.fromEntries((p.data||[]).map(x=>[x.id,x])));}
   }
   useEffect(()=>{load();if(!session?.user?.id||!supabase)return;const channel=supabase.channel('theatre-notifications-'+session.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'theatre_member_notifications',filter:'recipient_id=eq.'+session.user.id},()=>load()).subscribe();return()=>{supabase.removeChannel(channel);};},[session?.user?.id]);
-  async function markRead(id){const {error}=await supabase.from('theatre_member_notifications').update({is_read:true}).eq('id',id);if(!error)setItems(v=>v.map(x=>x.id===id?{...x,is_read:true}:x));}
+  async function markRead(id){const {error}=await supabase.from('theatre_member_notifications').update({is_read:true}).eq('id',id);if(!error)setItems(v=>v.map(x=>x.id===id?{...x,is_read:true}:x));}\n  async function markAllRead(){const {error}=await supabase.from('theatre_member_notifications').update({is_read:true}).eq('recipient_id',session.user.id).eq('is_read',false);if(!error)setItems(v=>v.map(x=>({...x,is_read:true})));}
   if(!session?.user)return null;
   return <div className="notification-wrap"><button className="notification-trigger" onClick={()=>{setOpen(!open);if(!open)load();}} aria-label="Notifikasi"><Bell size={17}/>{unread>0&&<i>{unread>99?'99+':unread}</i>}</button>
     {open&&<div className="notification-popover"><div className="notification-title"><b>Notifikasi</b><button onClick={load}>Perbarui</button></div>
@@ -73,7 +74,7 @@ export function NotificationCenter({session,onOpenScript}){
 function Avatar({url,name,size=54}){return <span className="member-avatar" style={{width:size,height:size}}>{url?<img src={url} alt={'Foto '+name}/>:initials(name)}</span>;}
 
 export function MemberProfile({session,onLogin}){
-  const [profile,setProfile]=useState({display_name:'',bio:'',avatar_url:''}),[follows,setFollows]=useState(0),[following,setFollowing]=useState(0),[visits,setVisits]=useState(0),[message,setMessage]=useState(''),[avatar,setAvatar]=useState(null),[busy,setBusy]=useState(false);
+  const [profile,setProfile]=useState({display_name:'',bio:'',avatar_url:''}),[follows,setFollows]=useState(0),[following,setFollowing]=useState(0),[visits,setVisits]=useState(0),[message,setMessage]=useState(''),[avatar,setAvatar]=useState(null),[busy,setBusy]=useState(false),[newPassword,setNewPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState(''),[securityMessage,setSecurityMessage]=useState(''),[shareMessage,setShareMessage]=useState('');
   async function load(){
     if(!session?.user?.id||!supabase)return;
     const id=session.user.id;
@@ -105,18 +106,18 @@ export function MemberProfile({session,onLogin}){
     }catch(err){if(uploaded)await supabase.storage.from('theatre-archive').remove([uploaded]);setMessage('Gagal menyimpan profil: '+err.message);}
     finally{setBusy(false);}
   }
-  if(!session?.user)return <div className="member-card"><h3>Ruang Anggota KOMSI</h3><p>Masuk untuk mengelola profil, menyimpan naskah, dan berinteraksi dengan anggota lain.</p><button className="primary" onClick={onLogin}>Masuk / Daftar</button></div>;
+  async function shareProfile(){const url=new URL(window.location.href);url.searchParams.set('anggota',session.user.id);url.hash='komunitas';try{if(navigator.share)await navigator.share({title:'Profil Anggota KOMSI',text:'Lihat profil anggota di KOMSI TEATER LIBRARY',url:url.toString()});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.toString());setShareMessage('Tautan profil berhasil disalin.');}else window.prompt('Salin tautan profil ini:',url.toString());}catch(err){if(err?.name!=='AbortError')setShareMessage('Tautan profil belum dapat dibagikan.');}}\n  async function updatePassword(){setSecurityMessage('');if(newPassword.length<8){setSecurityMessage('Kata sandi minimal 8 karakter.');return;}if(newPassword!==confirmPassword){setSecurityMessage('Konfirmasi kata sandi belum cocok.');return;}setBusy(true);const {error}=await supabase.auth.updateUser({password:newPassword});setBusy(false);if(error){setSecurityMessage('Gagal memperbarui kata sandi: '+error.message);return;}setNewPassword('');setConfirmPassword('');setSecurityMessage('Kata sandi berhasil diperbarui.');}\n  if(!session?.user)return <div className="member-card"><h3>Ruang Anggota KOMSI</h3><p>Masuk untuk mengelola profil, menyimpan naskah, dan berinteraksi dengan anggota lain.</p><button className="primary" onClick={onLogin}>Masuk / Daftar</button></div>;
   return <form className="member-card profile-editor" onSubmit={save}>
     <div className="member-card-head"><div><small>AKUN ANGGOTA</small><h3>Profil Saya</h3></div><Avatar url={profile.avatar_url} name={profile.display_name} size={64}/></div>
     <label>Foto profil (JPG, PNG, WebP · maks. 3 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setAvatar(e.target.files?.[0]||null)}/></label>
     <label>Nama tampilan<input value={profile.display_name} onChange={e=>setProfile({...profile,display_name:e.target.value})} required maxLength="80"/></label>
     <label>Bio singkat<textarea rows="3" maxLength="500" value={profile.bio} onChange={e=>setProfile({...profile,bio:e.target.value})}/></label>
     <div className="member-metrics"><span><Users size={15}/>{follows} Pengikut</span><span><UserPlus size={15}/>{following} Mengikuti</span><span><Eye size={15}/>{visits} Kunjungan profil</span></div>
-    <button className="primary" disabled={busy}>{busy?'Menyimpan…':'Simpan profil'}</button>{message&&<small role="status">{message}</small>}
+    <div className="member-profile-actions"><button className="primary" disabled={busy}>{busy?'Menyimpan…':'Simpan profil'}</button><button type="button" onClick={shareProfile}>Bagikan profil ↗</button></div>{message&&<small role="status">{message}</small>}{shareMessage&&<small role="status">{shareMessage}</small>}<section className="member-security"><h4>Keamanan akun · Ubah kata sandi</h4><label>Kata sandi baru<input type="password" minLength="8" autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)}/></label><label>Ulangi kata sandi baru<input type="password" minLength="8" autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/></label><button type="button" onClick={updatePassword} disabled={busy||!newPassword||!confirmPassword}>Perbarui kata sandi</button>{securityMessage&&<small role="status">{securityMessage}</small>}</section>
   </form>;
 }
 
-export function MemberHub({session,onLogin,onOpenScript}){
+export function MemberHub({session,onLogin,onOpenScript,initialProfileId}){
   const [tab,setTab]=useState('feed'),[profiles,setProfiles]=useState([]),[scripts,setScripts]=useState([]),[favorites,setFavorites]=useState([]),[following,setFollowing]=useState([]),[followers,setFollowers]=useState([]),[popularity,setPopularity]=useState({}),[search,setSearch]=useState(''),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
   const uid=session?.user?.id;
   async function load(){
@@ -155,7 +156,7 @@ export function MemberHub({session,onLogin,onOpenScript}){
     if(uid&&person.id!==uid)await supabase.from('theatre_profile_views').insert({profile_id:person.id,visitor_id:uid});
     else if(!uid)await supabase.from('theatre_profile_views').insert({profile_id:person.id,visitor_id:null});
   }
-  async function toggleFollow(person){
+  useEffect(()=>{if(!initialProfileId||!profiles.length)return;const person=profiles.find(p=>p.id===initialProfileId);if(person)openProfile(person);},[initialProfileId,profiles]);\n  async function toggleFollow(person){
     if(!uid){onLogin?.();return;}setBusy(true);setMessage('');
     const exists=following.some(p=>p.id===person.id);
     const r=exists?await supabase.from('theatre_member_follows').delete().eq('follower_id',uid).eq('following_id',person.id):await supabase.from('theatre_member_follows').insert({follower_id:uid,following_id:person.id});

@@ -5,33 +5,33 @@ import { UploadCloud, MessageCircle, Send, Clock3, CheckCircle2 } from 'lucide-r
 const BUCKET = 'theatre-archive';
 const cleanSlug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100);
 
-export function PublicSubmission({session}){
-  const [open,setOpen]=useState(false),[name,setName]=useState(''),[email,setEmail]=useState('');
-  const [title,setTitle]=useState(''),[author,setAuthor]=useState(''),[synopsis,setSynopsis]=useState('');
+export function PublicSubmission({session,onLogin}){
+  const [open,setOpen]=useState(false),[title,setTitle]=useState(''),[author,setAuthor]=useState(''),[synopsis,setSynopsis]=useState('');
   const [kind,setKind]=useState('Naskah'),[file,setFile]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
   async function submit(e){
-    e.preventDefault(); if(busy)return; if(!supabase){setMessage('Koneksi database belum tersedia. Muat ulang website atau hubungi pengelola.');return;}
+    e.preventDefault(); if(busy)return;
+    if(!session?.user){setMessage('Silakan masuk ke akun terlebih dahulu untuk mengirim naskah.');onLogin?.();return;}
+    if(!supabase){setMessage('Koneksi database belum tersedia. Muat ulang website atau hubungi pengelola.');return;}
     if(!file||file.type!=='application/pdf'||file.size>20*1024*1024){setMessage('Pilih file PDF maksimal 20 MB.');return;}
-    if(name.trim().length<2||title.trim().length<3){setMessage('Nama dan judul naskah wajib diisi.');return;}
+    if(title.trim().length<3){setMessage('Judul naskah wajib diisi minimal 3 karakter.');return;}
     setBusy(true);setMessage('');
     const id=crypto.randomUUID();
     const path='community-submissions/'+id+'/'+Date.now()+'.pdf';
     try{
       const up=await supabase.storage.from(BUCKET).upload(path,file,{contentType:'application/pdf',upsert:false});
       if(up.error)throw up.error;
-      const payload={title:title.trim(),slug:cleanSlug(title)+'-'+id.slice(0,8),author:author.trim(),synopsis:synopsis.trim(),script_type:kind,language:'Indonesia',document_path:path,is_published:false,submission_status:'pending',submitter_name:name.trim(),submitter_email:email.trim()||null,created_by:session?.user?.id||null};
+      const payload={title:title.trim(),slug:cleanSlug(title)+'-'+id.slice(0,8),author:author.trim(),synopsis:synopsis.trim(),script_type:kind,language:'Indonesia',document_path:path,is_published:false,submission_status:'pending',submitter_name:(session.user.user_metadata?.display_name||session.user.email?.split('@')[0]||'Anggota KOMSI').trim(),submitter_email:session.user.email||null,created_by:session.user.id};
       const result=await supabase.from('theatre_scripts').insert(payload);
       if(result.error){await supabase.storage.from(BUCKET).remove([path]);throw result.error;}
       setMessage('Terima kasih! Naskah terkirim dan menunggu pemeriksaan pengelola KOMSI.');
-      setName('');setEmail('');setTitle('');setAuthor('');setSynopsis('');setFile(null);
+      setTitle('');setAuthor('');setSynopsis('');setFile(null);
     }catch(err){setMessage('Pengiriman gagal: '+err.message);}
     finally{setBusy(false);}
   }
   return <section className="community-submit">
-    <div><small className="eyebrow">KONTRIBUSI TERBUKA</small><h2>Punya naskah teater?</h2><p>Bagikan karya atau naskah untuk memperkaya arsip bersama. Setiap kiriman diperiksa pengelola sebelum diterbitkan.{session?.user?' Kiriman akan tercatat pada portofolio akunmu.':''}</p><button className="primary" onClick={()=>setOpen(!open)}><UploadCloud size={16}/>{open?'Tutup formulir':'Kirim naskah'}</button></div>
-    {open&&<form className="community-form" onSubmit={submit}>
-      <label>Nama pengirim *<input required minLength="2" maxLength="80" value={name} onChange={e=>setName(e.target.value)} placeholder="Nama kamu"/></label>
-      <label>Email (opsional)<input type="email" maxLength="160" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Untuk keperluan konfirmasi"/></label>
+    <div><small className="eyebrow">KONTRIBUSI ANGGOTA</small><h2>Punya naskah teater?</h2><p>Masuk ke akun anggota untuk membagikan karya atau naskah dan memperkaya arsip bersama. Setiap kiriman diperiksa pengelola sebelum diterbitkan.{session?.user?' Kiriman akan tercatat pada portofolio akunmu.':''}</p><button className="primary" onClick={()=>{if(!session?.user){onLogin?.();return;}setOpen(!open);}}><UploadCloud size={16}/>{!session?.user?'Masuk untuk mengirim naskah':open?'Tutup formulir':'Kirim naskah'}</button></div>
+    {open&&session?.user&&<form className="community-form" onSubmit={submit}>
+      <label>Nama akun<input value={session.user.user_metadata?.display_name||session.user.email||'Anggota KOMSI'} readOnly/></label>
       <label>Judul naskah *<input required minLength="3" maxLength="180" value={title} onChange={e=>setTitle(e.target.value)}/></label>
       <label>Penulis<input maxLength="180" value={author} onChange={e=>setAuthor(e.target.value)}/></label>
       <label>Jenis<select value={kind} onChange={e=>setKind(e.target.value)}><option>Naskah</option><option>Monolog</option><option>Drama</option><option>Adaptasi</option><option>Referensi</option></select></label>
@@ -40,6 +40,7 @@ export function PublicSubmission({session}){
       <button className="primary" disabled={busy}><Send size={15}/>{busy?'Mengirim…':'Kirim untuk ditinjau'}</button>
       {message&&<p className="community-message" role="status">{message}</p>}
     </form>}
+    {message&&!open&&<p className="community-message" role="status">{message}</p>}
   </section>;
 }
 

@@ -50,22 +50,22 @@ export function ScriptSocial({scriptId,session,onLogin}){
   </div>;
 }
 
-export function NotificationCenter({session}){
+export function NotificationCenter({session,onOpenScript}){
   const [open,setOpen]=useState(false),[items,setItems]=useState([]),[profiles,setProfiles]=useState({});
   const unread=items.filter(x=>!x.is_read).length;
   async function load(){
     if(!session?.user?.id||!supabase){setItems([]);return;}
-    const {data,error}=await supabase.from('theatre_member_notifications').select('id,actor_id,notification_type,script_id,is_read,created_at').eq('recipient_id',session.user.id).order('created_at',{ascending:false}).limit(60);
+    const {data,error}=await supabase.from('theatre_member_notifications').select('id,actor_id,notification_type,script_id,comment_id,is_read,created_at').eq('recipient_id',session.user.id).order('created_at',{ascending:false}).limit(60);
     if(error)return;setItems(data||[]);
     const ids=[...new Set((data||[]).map(x=>x.actor_id).filter(Boolean))];
     if(ids.length){const p=await supabase.from('profiles').select('id,display_name,avatar_url').in('id',ids);if(!p.error)setProfiles(Object.fromEntries((p.data||[]).map(x=>[x.id,x])));}
   }
-  useEffect(()=>{load();},[session?.user?.id]);
+  useEffect(()=>{load();if(!session?.user?.id||!supabase)return;const channel=supabase.channel('theatre-notifications-'+session.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'theatre_member_notifications',filter:'recipient_id=eq.'+session.user.id},()=>load()).subscribe();return()=>{supabase.removeChannel(channel);};},[session?.user?.id]);
   async function markRead(id){const {error}=await supabase.from('theatre_member_notifications').update({is_read:true}).eq('id',id);if(!error)setItems(v=>v.map(x=>x.id===id?{...x,is_read:true}:x));}
   if(!session?.user)return null;
   return <div className="notification-wrap"><button className="notification-trigger" onClick={()=>{setOpen(!open);if(!open)load();}} aria-label="Notifikasi"><Bell size={17}/>{unread>0&&<i>{unread>99?'99+':unread}</i>}</button>
     {open&&<div className="notification-popover"><div className="notification-title"><b>Notifikasi</b><button onClick={load}>Perbarui</button></div>
-      {items.length?items.map(n=><button className={'notification-row '+(!n.is_read?'unread':'')} key={n.id} onClick={()=>markRead(n.id)}><span>{n.notification_type==='script_like'?'♥':'＋'}</span><div><b>{profiles[n.actor_id]?.display_name||'Anggota KOMSI'} {n.notification_type==='script_like'?'menyukai naskahmu':'mulai mengikuti kamu'}</b><small>{new Date(n.created_at).toLocaleString('id-ID')}</small></div>{!n.is_read&&<Check size={14}/>}</button>):<p className="notification-empty">Belum ada notifikasi.</p>}
+      {items.length?items.map(n=><button className={'notification-row '+(!n.is_read?'unread':'')} key={n.id} onClick={()=>{markRead(n.id);if(n.script_id)onOpenScript?.(n.script_id);}}><span>{n.notification_type==='script_like'?'♥':n.notification_type==='member_follow'?'＋':n.notification_type==='comment_reply'?'↳':'✎'}</span><div><b>{profiles[n.actor_id]?.display_name||'Anggota KOMSI'} {n.notification_type==='script_like'?'menyukai naskahmu':n.notification_type==='member_follow'?'mulai mengikuti kamu':n.notification_type==='comment_reply'?'membalas komentarmu':'mengomentari naskahmu'}</b><small>{new Date(n.created_at).toLocaleString('id-ID')}</small></div>{!n.is_read&&<Check size={14}/>}</button>):<p className="notification-empty">Belum ada notifikasi.</p>}
     </div>}
   </div>;
 }

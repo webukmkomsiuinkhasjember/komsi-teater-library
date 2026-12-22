@@ -12,7 +12,9 @@ function App(){
   const [form,setForm]=useState(emptyForm),[editing,setEditing]=useState(null),[modal,setModal]=useState(false);
   const [notice,setNotice]=useState(''),[saving,setSaving]=useState(false),[file,setFile]=useState(null),[cover,setCover]=useState(null);
   const [catName,setCatName]=useState(''),[catDesc,setCatDesc]=useState(''),[stats,setStats]=useState({total:0,published:0,drafts:0,views:0});
-  const role=session?.user?.app_metadata?.role;\n  const admin=role==='admin'||role==='super_admin';\n  const superAdmin=role==='super_admin';
+  const role=session?.user?.app_metadata?.role;
+  const admin=role==='admin'||role==='super_admin';
+  const superAdmin=role==='super_admin';
   const detail=items.find(x=>x.id===window.location.hash.replace('#naskah/',''));
   async function load(){
     if(!supabase){setNotice('Koneksi Supabase belum tersedia. Periksa konfigurasi deployment.');return;}

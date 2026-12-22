@@ -53,9 +53,9 @@ export function ScriptComments({scriptId,isAdmin=false,session}){
     const {data,error}=await q;
     if(error)setMessage('Komentar belum dapat dimuat: '+error.message);else setComments(data||[]);
   }
-  useEffect(()=>{load();},[scriptId,isAdmin,session?.user?.id]);
+  useEffect(()=>{load();if(!scriptId||!supabase)return;const channel=supabase.channel('theatre-comments-'+scriptId).on('postgres_changes',{event:'*',schema:'public',table:'theatre_comments',filter:'script_id=eq.'+scriptId},()=>load()).subscribe();return()=>{supabase.removeChannel(channel);};},[scriptId,isAdmin,session?.user?.id]);
   async function submit(e){
-    e.preventDefault();if(busy||!body.trim())return;setBusy(true);setMessage('');
+    e.preventDefault();if(busy||!body.trim())return;if(!supabase){setMessage('Koneksi database belum tersedia.');return;}setBusy(true);setMessage('');
     const payload={script_id:scriptId,display_name:(session?.user?.user_metadata?.display_name||name||'Anggota KOMSI').trim(),body:body.trim(),status:'pending',author_id:session?.user?.id||null,parent_id:replyTo||null};
     const {error}=await supabase.from('theatre_comments').insert(payload);
     if(error)setMessage('Komentar gagal dikirim: '+error.message);
@@ -78,7 +78,7 @@ export function ScriptComments({scriptId,isAdmin=false,session}){
       {editing===c.id?<div className="comment-edit"><textarea rows="3" value={editBody} onChange={e=>setEditBody(e.target.value)}/><button onClick={()=>saveEdit(c.id)}>Simpan</button><button onClick={()=>setEditing(null)}>Batal</button></div>:<p>{c.body}</p>}
       <div className="comment-tools">
         {!reply&&<button type="button" onClick={()=>{setReplyTo(c.id);setBody('');}}>Balas</button>}
-        {session?.user?.id===c.author_id&&editing!==c.id&&<button type="button" onClick={()=>{setEditing(c.id);setEditBody(c.body);}}>Edit</button>}
+        {session?.user?.id===c.author_id&&c.status==='pending'&&editing!==c.id&&<button type="button" onClick={()=>{setEditing(c.id);setEditBody(c.body);}}>Edit</button>}
         {isAdmin&&c.status==='pending'&&<><button type="button" onClick={()=>moderate(c.id,'approved')}>Setujui</button><button type="button" onClick={()=>moderate(c.id,'rejected')}>Tolak</button></>}
       </div>
       {!reply&&children(c.id).map(x=>renderComment(x,true))}

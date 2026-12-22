@@ -48,7 +48,8 @@ create policy "Users can create own profile" on public.profiles for insert to au
 grant select on public.theatre_script_likes,public.theatre_member_follows,public.profiles to anon,authenticated;
 grant select,insert,delete on public.theatre_script_likes,public.theatre_script_favorites,public.theatre_member_follows to authenticated;
 grant select,update on public.theatre_member_notifications to authenticated;
-grant update(display_name,bio,avatar_url,updated_at) on public.profiles to authenticated;
+grant update(id,display_name,bio,avatar_url,updated_at) on public.profiles to authenticated;
+insert into public.profiles(id,display_name) select id,coalesce(raw_user_meta_data->>'display_name',split_part(email,'@',1)) from auth.users on conflict(id) do nothing;
 create or replace function public.notify_theatre_script_like() returns trigger language plpgsql security definer set search_path=public as $$
 declare owner_id uuid; begin select created_by into owner_id from public.theatre_scripts where id=new.script_id;
 if owner_id is not null and owner_id<>new.user_id then insert into public.theatre_member_notifications(recipient_id,actor_id,notification_type,script_id) values(owner_id,new.user_id,'script_like',new.script_id); end if; return new; end; $$;

@@ -51,7 +51,7 @@ export function ScriptSocial({scriptId,session,onLogin}){
   </div>;
 }
 
-export function NotificationCenter({session,onOpenScript,onOpenMember}){
+export function NotificationCenter({session,onOpenScript,onOpenMember,onOpenSubmission}){
   const [open,setOpen]=useState(false),[items,setItems]=useState([]),[profiles,setProfiles]=useState({}),[filter,setFilter]=useState('all');
   const unread=items.filter(x=>!x.is_read).length;
   const visibleItems=filter==='unread'?items.filter(x=>!x.is_read):items;
@@ -68,7 +68,7 @@ export function NotificationCenter({session,onOpenScript,onOpenMember}){
   if(!session?.user)return null;
   return <div className="notification-wrap"><button className="notification-trigger" onClick={()=>{setOpen(!open);if(!open)load();}} aria-label="Notifikasi"><Bell size={17}/>{unread>0&&<i>{unread>99?'99+':unread}</i>}</button>
     {open&&<div className="notification-popover"><div className="notification-title"><b>Notifikasi</b><button onClick={load}>Perbarui</button></div><div className="notification-toolbar"><button className={filter==='all'?'active':''} onClick={()=>setFilter('all')}>Semua</button><button className={filter==='unread'?'active':''} onClick={()=>setFilter('unread')}>Belum dibaca ({unread})</button><button onClick={markAllRead} disabled={!unread}>Tandai semua dibaca</button></div>
-      {visibleItems.length?visibleItems.map(n=><button className={'notification-row '+(!n.is_read?'unread':'')} key={n.id} onClick={()=>{markRead(n.id);if(n.script_id)onOpenScript?.(n.script_id);else if(n.notification_type==='member_follow'&&n.actor_id)onOpenMember?.(n.actor_id);}}><span>{n.notification_type==='script_like'?'♥':n.notification_type==='member_follow'?'＋':n.notification_type==='comment_reply'?'↳':n.notification_type==='submission_approved'?'✓':n.notification_type==='submission_rejected'?'×':'✎'}</span><div><b>{profiles[n.actor_id]?.display_name||'Anggota KOMSI'} {n.notification_type==='script_like'?'menyukai naskahmu':n.notification_type==='member_follow'?'mulai mengikuti kamu':n.notification_type==='comment_reply'?'membalas komentarmu':n.notification_type==='submission_approved'?'kiriman naskahmu disetujui':n.notification_type==='submission_rejected'?'kiriman naskahmu ditolak dan perlu diperbaiki':'mengomentari naskahmu'}</b><small>{new Date(n.created_at).toLocaleString('id-ID')}</small></div>{!n.is_read&&<Check size={14}/>}</button>):<p className="notification-empty">{filter==='unread'?'Tidak ada notifikasi yang belum dibaca.':'Belum ada notifikasi.'}</p>}
+      {visibleItems.length?visibleItems.map(n=><button className={'notification-row '+(!n.is_read?'unread':'')} key={n.id} onClick={()=>{markRead(n.id);if(n.script_id)onOpenScript?.(n.script_id);else if(n.notification_type==='member_follow'&&n.actor_id)onOpenMember?.(n.actor_id);else if(n.notification_type==='submission_rejected')onOpenSubmission?.();}}><span>{n.notification_type==='script_like'?'♥':n.notification_type==='member_follow'?'＋':n.notification_type==='comment_reply'?'↳':n.notification_type==='submission_approved'?'✓':n.notification_type==='submission_rejected'?'×':'✎'}</span><div><b>{profiles[n.actor_id]?.display_name||'Anggota KOMSI'} {n.notification_type==='script_like'?'menyukai naskahmu':n.notification_type==='member_follow'?'mulai mengikuti kamu':n.notification_type==='comment_reply'?'membalas komentarmu':n.notification_type==='submission_approved'?'kiriman naskahmu disetujui':n.notification_type==='submission_rejected'?'kiriman naskahmu ditolak dan perlu diperbaiki':'mengomentari naskahmu'}</b><small>{new Date(n.created_at).toLocaleString('id-ID')}</small></div>{!n.is_read&&<Check size={14}/>}</button>):<p className="notification-empty">{filter==='unread'?'Tidak ada notifikasi yang belum dibaca.':'Belum ada notifikasi.'}</p>}
     </div>}
   </div>;
 }
@@ -121,8 +121,8 @@ export function MemberProfile({session,onLogin}){
   </form>;
 }
 
-export function MemberHub({session,onLogin,onOpenScript,initialProfileId}){
-  const [tab,setTab]=useState('feed'),[profiles,setProfiles]=useState([]),[scripts,setScripts]=useState([]),[favorites,setFavorites]=useState([]),[following,setFollowing]=useState([]),[followers,setFollowers]=useState([]),[popularity,setPopularity]=useState({}),[search,setSearch]=useState(''),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[initialProfileOpened,setInitialProfileOpened]=useState(false);
+export function MemberHub({session,onLogin,onOpenScript,initialProfileId,initialTab}){
+  const [tab,setTab]=useState(initialTab||'feed'),[profiles,setProfiles]=useState([]),[scripts,setScripts]=useState([]),[favorites,setFavorites]=useState([]),[following,setFollowing]=useState([]),[followers,setFollowers]=useState([]),[popularity,setPopularity]=useState({}),[search,setSearch]=useState(''),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[initialProfileOpened,setInitialProfileOpened]=useState(false);
   const uid=session?.user?.id;
   async function load(){
     if(!supabase)return;

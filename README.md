@@ -40,3 +40,6 @@ Buat akun di Supabase Dashboard → Authentication → Users. Tetapkan trusted `
 4. Push ke branch `main` atau jalankan workflow secara manual.
 
 URL setelah deploy berhasil: https://webukmkomsiuinkhasjember.github.io/komsi-teater-library/
+
+
+Deployment check: GitHub Pages is configured to deploy from GitHub Actions.

@@ -117,16 +117,18 @@ export function MemberProfile({session,onLogin}){
 }
 
 export function MemberHub({session,onLogin,onOpenScript}){
-  const [tab,setTab]=useState('feed'),[profiles,setProfiles]=useState([]),[scripts,setScripts]=useState([]),[favorites,setFavorites]=useState([]),[following,setFollowing]=useState([]),[followers,setFollowers]=useState([]),[search,setSearch]=useState(''),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+  const [tab,setTab]=useState('feed'),[profiles,setProfiles]=useState([]),[scripts,setScripts]=useState([]),[favorites,setFavorites]=useState([]),[following,setFollowing]=useState([]),[followers,setFollowers]=useState([]),[popularity,setPopularity]=useState({}),[search,setSearch]=useState(''),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
   const uid=session?.user?.id;
   async function load(){
     if(!supabase)return;
-    const [people,works]=await Promise.all([
+    const [people,works,likesRows]=await Promise.all([
       supabase.from('profiles').select('id,display_name,bio,avatar_url,created_at').order('display_name').limit(100),
-      supabase.from('theatre_scripts').select('id,title,author,year,script_type,created_at,created_by,is_published,submission_status,theatre_categories(name)').eq('is_published',true).order('created_at',{ascending:false}).limit(100)
+      supabase.from('theatre_scripts').select('id,title,author,year,script_type,created_at,created_by,is_published,submission_status,theatre_categories(name)').eq('is_published',true).order('created_at',{ascending:false}).limit(100),
+      supabase.from('theatre_script_likes').select('script_id')
     ]);
     if(!people.error)setProfiles(people.data||[]);
     if(!works.error)setScripts(works.data||[]);
+    if(!likesRows.error){const counts={};(likesRows.data||[]).forEach(row=>counts[row.script_id]=(counts[row.script_id]||0)+1);setPopularity(counts);}
     if(uid){
       const [f,fl,sv]=await Promise.all([
         supabase.from('theatre_member_follows').select('following_id').eq('follower_id',uid),
@@ -145,9 +147,9 @@ export function MemberHub({session,onLogin,onOpenScript}){
   const visibleScripts=useMemo(()=>{
     let list=scripts;
     if(tab==='following'){const ids=following.map(p=>p.id);list=list.filter(s=>ids.includes(s.created_by));}
-    if(tab==='explore')list=[...list].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+    if(tab==='explore')list=[...list].sort((a,b)=>(popularity[b.id]||0)-(popularity[a.id]||0)||new Date(b.created_at)-new Date(a.created_at));
     return list;
-  },[scripts,tab,following]);
+  },[scripts,tab,following,popularity]);
   async function openProfile(person){
     setSelected(person);
     if(uid&&person.id!==uid)await supabase.from('theatre_profile_views').insert({profile_id:person.id,visitor_id:uid});
@@ -162,7 +164,8 @@ export function MemberHub({session,onLogin,onOpenScript}){
   const profileWorks=selected?scripts.filter(s=>s.created_by===selected.id):[];
   return <main className="content member-hub">
     <small className="eyebrow">KOMUNITAS ANGGOTA</small><h1>Ruang <i>Komunitas.</i></h1><p className="lead">Temukan penulis, ikuti aktivitas anggota, dan bangun jejaring kreatif di KOMSI.</p>
-    <div className="member-tabs">{[['feed','Untuk Anda'],['following','Mengikuti'],['explore','Jelajahi'],['saved','Naskah Tersimpan'],['people','Anggota']].map(([key,label])=><button key={key} className={tab===key?'active':''} onClick={()=>setTab(key)}>{label}</button>)}</div>
+    <div className="member-tabs">{[['feed','Untuk Anda'],['following','Mengikuti'],['explore','Terpopuler'],['saved','Naskah Tersimpan'],['people','Anggota'],['profile','Profil Saya']].map(([key,label])=><button key={key} className={tab===key?'active':''} onClick={()=>setTab(key)}>{label}</button>)}</div>
+    {tab==='profile'&&<><MemberProfile session={session} onLogin={onLogin}/><section className="member-section"><h2>Portofolio Saya</h2>{scripts.filter(s=>s.created_by===uid).map(s=><article className="member-script-row" key={s.id}><div><b>{s.title}</b><small>{s.script_type} · {s.year||'—'}</small></div><button onClick={()=>onOpenScript?.(s)}>Lihat ↗</button></article>)}{!scripts.some(s=>s.created_by===uid)&&<p className="member-empty">Naskah yang kamu unggah dan terbitkan akan muncul di sini.</p>}</section></>}
     {tab==='saved'&&<section className="member-section"><h2>Naskah Favorit</h2>{favorites.length?favorites.map(s=><article className="member-script-row" key={s.id}><div><b>{s.title}</b><small>{s.author||'Penulis belum dicantumkan'} · {s.script_type}</small></div><button onClick={()=>onOpenScript?.(s)}>Baca naskah ↗</button></article>):<p className="member-empty">Belum ada naskah yang disimpan.</p>}</section>}
     {['feed','following','explore'].includes(tab)&&<section className="member-section"><h2>{tab==='following'?'Aktivitas Penulis yang Diikuti':tab==='explore'?'Jelajahi Naskah':'Naskah Terbaru'}</h2>{visibleScripts.length?visibleScripts.map(s=><article className="member-script-row" key={s.id}><div><b>{s.title}</b><small>{s.author||'Penulis belum dicantumkan'} · {s.theatre_categories?.name||s.script_type} · {s.year||'—'}</small></div><button onClick={()=>onOpenScript?.(s)}>Baca naskah ↗</button></article>):<p className="member-empty">{tab==='following'?'Belum ada naskah dari penulis yang kamu ikuti.':'Belum ada naskah yang diterbitkan.'}</p>}</section>}
     {tab==='people'&&<section className="member-section"><div className="member-section-head"><h2>Direktori Anggota</h2><label className="member-search"><Search size={15}/><input placeholder="Cari anggota..." value={search} onChange={e=>setSearch(e.target.value)}/></label></div><div className="member-directory">{visiblePeople.map(p=><article className="member-person" key={p.id}><button className="member-person-main" onClick={()=>openProfile(p)}><Avatar url={p.avatar_url} name={p.display_name}/><span><b>{p.display_name||'Anggota KOMSI'}</b><small>{p.bio||'Anggota komunitas KOMSI'}</small></span></button><button className="member-follow-button" disabled={busy} onClick={()=>toggleFollow(p)}>{following.some(x=>x.id===p.id)?'Mengikuti':'Ikuti'}</button></article>)}</div>{!visiblePeople.length&&<p className="member-empty">Anggota tidak ditemukan.</p>}</section>}

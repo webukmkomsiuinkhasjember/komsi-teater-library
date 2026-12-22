@@ -1,0 +1,72 @@
+import { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
+import { ImagePlus, Video, Trash2, ExternalLink, Images } from 'lucide-react';
+
+const BUCKET='theatre-archive';
+function youtubeId(value){
+  try{
+    const u=new URL(value);
+    if(u.hostname.includes('youtu.be'))return u.pathname.split('/').filter(Boolean)[0]||'';
+    if(u.hostname.includes('youtube.com'))return u.searchParams.get('v')||u.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/)?.[1]||'';
+  }catch{}
+  return '';
+}
+function mediaUrl(path){return path?supabase?.storage.from(BUCKET).getPublicUrl(path).data.publicUrl:null;}
+
+export function MediaShowcase({isAdmin=false,session}){
+ const [items,setItems]=useState([]),[type,setType]=useState('photo'),[title,setTitle]=useState(''),[description,setDescription]=useState(''),[youtube,setYoutube]=useState(''),[file,setFile]=useState(null),[published,setPublished]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ async function load(){
+  if(!supabase)return;
+  let q=supabase.from('theatre_media').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false});
+  if(!isAdmin)q=q.eq('is_published',true);
+  const {data,error}=await q;
+  if(error)setMessage('Galeri belum dapat dimuat: '+error.message);else setItems(data||[]);
+ }
+ useEffect(()=>{load();},[isAdmin]);
+ async function save(e){
+  e.preventDefault();if(busy)return;
+  if(!session?.user){setMessage('Masuk sebagai pengelola untuk menambahkan media.');return;}
+  const yt=type==='youtube'?youtubeId(youtube):'';
+  if(type==='youtube'&&!yt){setMessage('Masukkan tautan video YouTube yang valid.');return;}
+  if(type!=='youtube'&&!file){setMessage('Pilih file gambar terlebih dahulu.');return;}
+  if(type!=='youtube'&&(!file.type.startsWith('image/')||file.size>15*1024*1024)){setMessage('Pilih gambar maksimal 15 MB.');return;}
+  setBusy(true);setMessage('');
+  try{
+   let path=null;
+   if(type!=='youtube'){
+    const id=crypto.randomUUID(),ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+    path='gallery/'+id+'/'+Date.now()+'.'+ext;
+    const {error}=await supabase.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type});
+    if(error)throw error;
+   }
+   const {error}=await supabase.from('theatre_media').insert({title:title.trim(),description:description.trim(),media_type:type,media_path:path,youtube_url:type==='youtube'?youtube.trim():null,is_published:published,created_by:session.user.id});
+   if(error){if(path)await supabase.storage.from(BUCKET).remove([path]);throw error;}
+   setTitle('');setDescription('');setYoutube('');setFile(null);await load();setMessage('Media berhasil ditambahkan ke galeri.');
+  }catch(err){setMessage('Gagal menyimpan media: '+err.message);}
+  finally{setBusy(false);}
+ }
+ async function remove(item){
+  if(!confirm('Hapus media “'+item.title+'”?'))return;
+  const {error}=await supabase.from('theatre_media').delete().eq('id',item.id);
+  if(error){setMessage('Gagal menghapus: '+error.message);return;}
+  if(item.media_path)await supabase.storage.from(BUCKET).remove([item.media_path]);
+  await load();setMessage('Media dihapus.');
+ }
+ return <section className="media-showcase">
+  <div className="media-showcase-head"><div><small className="eyebrow">DOKUMENTASI & KARYA</small><h2>Galeri <i>Panggung.</i></h2><p>Foto, poster, dan rekaman perjalanan teater KOMSI.</p></div><span><Images size={22}/></span></div>
+  {isAdmin&&<form className="media-admin-form" onSubmit={save}>
+   <h3>Tambah media galeri</h3>
+   <div className="media-form-grid"><label>Jenis media<select value={type} onChange={e=>setType(e.target.value)}><option value="photo">Foto dokumentasi</option><option value="poster">Poster kegiatan</option><option value="youtube">Video YouTube</option></select></label><label>Judul<input required maxLength="160" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Judul media"/></label></div>
+   <label>Keterangan<textarea rows="2" maxLength="1200" value={description} onChange={e=>setDescription(e.target.value)} placeholder="Keterangan singkat (opsional)"/></label>
+   {type==='youtube'?<label>Tautan YouTube<input required type="url" value={youtube} onChange={e=>setYoutube(e.target.value)} placeholder="https://www.youtube.com/watch?v=..."/></label>:<label>File gambar<input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]||null)}/><small>JPG, PNG, atau WebP · maksimal 15 MB.</small></label>}
+   <label className="media-publish-check"><input type="checkbox" checked={published} onChange={e=>setPublished(e.target.checked)}/> Tampilkan di beranda</label>
+   <button className="primary" disabled={busy}>{busy?'Menyimpan…':'Tambahkan ke galeri'}</button>
+   {message&&<p className="community-message" role="status">{message}</p>}
+  </form>}
+  {items.length?<div className="media-grid">{items.map(item=><article className="media-tile" key={item.id}>
+   {item.media_type==='youtube'?<div className="media-video"><iframe src={'https://www.youtube-nocookie.com/embed/'+youtubeId(item.youtube_url)} title={item.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>:<a className={'media-image '+(item.media_type==='poster'?'media-poster':'')} href={mediaUrl(item.media_path)} target="_blank" rel="noreferrer"><img src={mediaUrl(item.media_path)} alt={item.title} loading="lazy"/></a>}
+   <div className="media-tile-copy"><small>{item.media_type==='youtube'?'VIDEO YOUTUBE':item.media_type==='poster'?'POSTER KEGIATAN':'FOTO DOKUMENTASI'}</small><h3>{item.title}</h3>{item.description&&<p>{item.description}</p>}{isAdmin&&<button className="media-delete" onClick={()=>remove(item)}><Trash2 size={14}/> Hapus</button>}</div>
+  </article>)}</div>:<div className="media-empty"><Images size={28}/><p>Dokumentasi foto, poster, dan video akan ditampilkan di sini.</p></div>}
+  {message&&!isAdmin&&<p className="community-message">{message}</p>}
+ </section>;
+}

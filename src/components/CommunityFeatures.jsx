@@ -5,7 +5,7 @@ import { UploadCloud, MessageCircle, Send, Clock3, CheckCircle2 } from 'lucide-r
 const BUCKET = 'theatre-archive';
 const cleanSlug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100);
 
-export function PublicSubmission(){
+export function PublicSubmission({session}){
   const [open,setOpen]=useState(false),[name,setName]=useState(''),[email,setEmail]=useState('');
   const [title,setTitle]=useState(''),[author,setAuthor]=useState(''),[synopsis,setSynopsis]=useState('');
   const [kind,setKind]=useState('Naskah'),[file,setFile]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
@@ -19,7 +19,7 @@ export function PublicSubmission(){
     try{
       const up=await supabase.storage.from(BUCKET).upload(path,file,{contentType:'application/pdf',upsert:false});
       if(up.error)throw up.error;
-      const payload={title:title.trim(),slug:cleanSlug(title)+'-'+id.slice(0,8),author:author.trim(),synopsis:synopsis.trim(),script_type:kind,language:'Indonesia',document_path:path,is_published:false,submission_status:'pending',submitter_name:name.trim(),submitter_email:email.trim()||null,created_by:null};
+      const payload={title:title.trim(),slug:cleanSlug(title)+'-'+id.slice(0,8),author:author.trim(),synopsis:synopsis.trim(),script_type:kind,language:'Indonesia',document_path:path,is_published:false,submission_status:'pending',submitter_name:name.trim(),submitter_email:email.trim()||null,created_by:session?.user?.id||null};
       const result=await supabase.from('theatre_scripts').insert(payload);
       if(result.error){await supabase.storage.from(BUCKET).remove([path]);throw result.error;}
       setMessage('Terima kasih! Naskah terkirim dan menunggu pemeriksaan pengelola KOMSI.');
@@ -28,7 +28,7 @@ export function PublicSubmission(){
     finally{setBusy(false);}
   }
   return <section className="community-submit">
-    <div><small className="eyebrow">KONTRIBUSI TERBUKA</small><h2>Punya naskah teater?</h2><p>Bagikan karya atau naskah untuk memperkaya arsip bersama. Setiap kiriman diperiksa pengelola sebelum diterbitkan.</p><button className="primary" onClick={()=>setOpen(!open)}><UploadCloud size={16}/>{open?'Tutup formulir':'Kirim naskah'}</button></div>
+    <div><small className="eyebrow">KONTRIBUSI TERBUKA</small><h2>Punya naskah teater?</h2><p>Bagikan karya atau naskah untuk memperkaya arsip bersama. Setiap kiriman diperiksa pengelola sebelum diterbitkan.{session?.user?' Kiriman akan tercatat pada portofolio akunmu.':''}</p><button className="primary" onClick={()=>setOpen(!open)}><UploadCloud size={16}/>{open?'Tutup formulir':'Kirim naskah'}</button></div>
     {open&&<form className="community-form" onSubmit={submit}>
       <label>Nama pengirim *<input required minLength="2" maxLength="80" value={name} onChange={e=>setName(e.target.value)} placeholder="Nama kamu"/></label>
       <label>Email (opsional)<input type="email" maxLength="160" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Untuk keperluan konfirmasi"/></label>

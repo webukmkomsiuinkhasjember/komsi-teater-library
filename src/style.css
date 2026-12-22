@@ -50,3 +50,45 @@
 .auth-switch{font-size:11px;color:#786a63}
 .auth-switch button{border:0;background:none;color:#842e39;text-decoration:underline;padding:0}
 @media(max-width:700px){.notification-popover{position:fixed;top:72px;right:12px}.script-social{padding:12px}.member-card{padding:18px}}
+
+/* Extended member community features */
+.member-avatar{display:inline-grid;place-items:center;flex:0 0 auto;border-radius:50%;overflow:hidden;background:#7c2934;color:#fff;font:700 20px Manrope;border:2px solid #eadbd5}
+.member-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-editor .member-card-head{align-items:center}
+.member-metrics{display:flex;gap:16px;flex-wrap:wrap;padding:13px 0;color:#806e65;font-size:10px}
+.member-metrics span{display:inline-flex;align-items:center;gap:6px}
+.member-tabs{display:flex;gap:8px;overflow:auto;padding:8px 0 16px;margin:22px 0;border-bottom:1px solid #e6ded6}
+.member-tabs button{white-space:nowrap;border:1px solid #e4dcd4;background:#fff;color:#786b64;padding:10px 14px;font-size:11px}
+.member-tabs button.active{background:#7c2934;color:#fff;border-color:#7c2934}
+.member-section{background:#fff;border:1px solid #e8e0d8;padding:22px;margin:16px 0}
+.member-section h2{font:700 21px Manrope;margin:0 0 16px}
+.member-section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.member-search{display:flex;align-items:center;gap:8px;border:1px solid #e0d8d0;padding:8px 11px;min-width:min(260px,100%)}
+.member-search input{border:0;outline:0;min-width:0}
+.member-script-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid #eee7e0}
+.member-script-row>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.member-script-row b{font:700 13px Manrope;overflow-wrap:anywhere}
+.member-script-row small{font-size:10px;color:#8a7c74}
+.member-script-row>button,.member-follow-button{border:1px solid #d8c9c3;background:#fff;color:#842e39;padding:8px 11px;font-size:10px;white-space:nowrap}
+.member-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.member-person{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #eee7e0;padding:12px;min-width:0}
+.member-person-main{display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;min-width:0;padding:0}
+.member-person-main>span:last-child{display:flex;flex-direction:column;gap:4px;min-width:0}
+.member-person-main b{font-size:11px}
+.member-person-main small{font-size:9px;color:#8a7c74;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.member-empty{font-size:12px;color:#8a7c74;padding:15px 0}
+.member-profile-overlay{position:fixed;inset:0;z-index:40;background:#1d1414b8;display:grid;place-items:center;padding:16px}
+.member-public-profile{position:relative;background:#f7f3ee;width:min(620px,100%);max-height:90vh;overflow:auto;padding:30px;text-align:center;border:1px solid #e2d5cc}
+.member-profile-close{position:absolute;right:14px;top:14px;border:0;background:none;color:#6e5d56}
+.member-public-profile h2{font:700 25px Manrope;margin:14px 0 6px}
+.member-public-profile>p{font-size:12px;color:#7e7069;line-height:1.8}
+.member-public-actions{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin:15px 0 25px;font-size:10px;color:#8a7c74}
+.member-public-profile h3{text-align:left;font:700 16px Manrope;border-top:1px solid #e3d9d1;padding-top:20px}
+.member-join{margin:20px 0;padding:20px;background:#eee7df;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.comment-reply{margin:10px 0 10px 28px;border-left:3px solid #d7b6b0}
+.comment-tools{display:flex;gap:8px;flex-wrap:wrap}
+.comment-tools button,.comment-edit button,.comment-reply-form>button:not(.primary){border:1px solid #e0d8d0;background:#fff;color:#842e39;padding:6px 9px;font-size:10px}
+.comment-edit,.comment-reply-form{display:grid;gap:8px;margin-top:10px}
+.comment-edit textarea,.comment-reply-form textarea,.comment-reply-form input{width:100%;border:1px solid #e0d8d0;padding:10px;background:#fff}
+.comment-reply-form{background:#faf7f4;padding:12px}
+@media(max-width:650px){.member-directory{grid-template-columns:1fr}.member-script-row{align-items:flex-start;flex-direction:column}.member-script-row>button{align-self:flex-start}.member-person-main small{max-width:145px}.member-public-profile{padding:24px 16px}.member-metrics{gap:10px}.member-tabs button{padding:9px 11px}}

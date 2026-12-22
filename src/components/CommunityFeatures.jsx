@@ -10,7 +10,7 @@ export function PublicSubmission(){
   const [title,setTitle]=useState(''),[author,setAuthor]=useState(''),[synopsis,setSynopsis]=useState('');
   const [kind,setKind]=useState('Naskah'),[file,setFile]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
   async function submit(e){
-    e.preventDefault(); if(busy)return;
+    e.preventDefault(); if(busy)return; if(!supabase){setMessage('Koneksi database belum tersedia. Muat ulang website atau hubungi pengelola.');return;}
     if(!file||file.type!=='application/pdf'||file.size>20*1024*1024){setMessage('Pilih file PDF maksimal 20 MB.');return;}
     if(name.trim().length<2||title.trim().length<3){setMessage('Nama dan judul naskah wajib diisi.');return;}
     setBusy(true);setMessage('');
@@ -47,7 +47,8 @@ export function ScriptComments({scriptId,isAdmin=false}){
   const [comments,setComments]=useState([]),[name,setName]=useState(''),[body,setBody]=useState('');
   const [message,setMessage]=useState(''),[busy,setBusy]=useState(false);
   async function load(){
-    if(!supabase||!scriptId)return;
+    if(!scriptId)return;
+    if(!supabase){setMessage('Koneksi database belum tersedia.');return;}
     let q=supabase.from('theatre_comments').select('id,display_name,body,status,created_at').eq('script_id',scriptId).order('created_at',{ascending:false});
     if(!isAdmin)q=q.eq('status','approved');
     const {data,error}=await q;
@@ -55,13 +56,14 @@ export function ScriptComments({scriptId,isAdmin=false}){
   }
   useEffect(()=>{load();},[scriptId,isAdmin]);
   async function submit(e){
-    e.preventDefault();if(busy)return;setBusy(true);setMessage('');
+    e.preventDefault();if(busy)return;if(!supabase){setMessage('Koneksi database belum tersedia.');return;}setBusy(true);setMessage('');
     const {error}=await supabase.from('theatre_comments').insert({script_id:scriptId,display_name:name.trim(),body:body.trim(),status:'pending'});
     if(error)setMessage('Komentar gagal dikirim: '+error.message);
     else{setName('');setBody('');setMessage('Komentar terkirim dan akan tampil setelah dimoderasi.');}
     setBusy(false);
   }
   async function moderate(id,status){
+    if(!supabase){setMessage('Koneksi database belum tersedia.');return;}
     const {error}=await supabase.from('theatre_comments').update({status}).eq('id',id);
     if(error)setMessage('Moderasi gagal: '+error.message);else{setMessage('Status komentar diperbarui.');load();}
   }

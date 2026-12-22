@@ -126,9 +126,11 @@ export function MemberHub({session,onLogin,onOpenScript,initialProfileId}){
   const uid=session?.user?.id;
   async function load(){
     if(!supabase)return;
+    let worksQuery=supabase.from('theatre_scripts').select('id,title,author,year,script_type,created_at,created_by,is_published,submission_status,theatre_categories(name)').order('created_at',{ascending:false}).limit(100);
+    if(uid)worksQuery=worksQuery.or('is_published.eq.true,created_by.eq.'+uid);else worksQuery=worksQuery.eq('is_published',true);
     const [people,works,likesRows]=await Promise.all([
       supabase.from('profiles').select('id,display_name,bio,avatar_url,created_at').order('display_name').limit(100),
-      supabase.from('theatre_scripts').select('id,title,author,year,script_type,created_at,created_by,is_published,submission_status,theatre_categories(name)').eq('is_published',true).order('created_at',{ascending:false}).limit(100),
+      worksQuery,
       supabase.from('theatre_script_likes').select('script_id')
     ]);
     if(!people.error)setProfiles(people.data||[]);
@@ -150,7 +152,7 @@ export function MemberHub({session,onLogin,onOpenScript,initialProfileId}){
   useEffect(()=>{load();},[uid]);
   const visiblePeople=useMemo(()=>profiles.filter(p=>p.id!==uid&&(p.display_name||'').toLowerCase().includes(search.toLowerCase())),[profiles,search,uid]);
   const visibleScripts=useMemo(()=>{
-    let list=scripts;
+    let list=scripts.filter(s=>s.is_published);
     if(tab==='following'){const ids=following.map(p=>p.id);list=list.filter(s=>ids.includes(s.created_by));}
     if(tab==='explore')list=[...list].sort((a,b)=>(popularity[b.id]||0)-(popularity[a.id]||0)||new Date(b.created_at)-new Date(a.created_at));
     return list;
@@ -167,11 +169,11 @@ export function MemberHub({session,onLogin,onOpenScript,initialProfileId}){
     const r=exists?await supabase.from('theatre_member_follows').delete().eq('follower_id',uid).eq('following_id',person.id):await supabase.from('theatre_member_follows').insert({follower_id:uid,following_id:person.id});
     if(r.error)setMessage(r.error.message);else await load();setBusy(false);
   }
-  const profileWorks=selected?scripts.filter(s=>s.created_by===selected.id):[];
+  const profileWorks=selected?scripts.filter(s=>s.created_by===selected.id&&s.is_published):[];
   return <main className="content member-hub">
     <small className="eyebrow">KOMUNITAS ANGGOTA</small><h1>Ruang <i>Komunitas.</i></h1><p className="lead">Temukan penulis, ikuti aktivitas anggota, dan bangun jejaring kreatif di KOMSI.</p>
     <div className="member-tabs">{[['feed','Untuk Anda'],['following','Mengikuti'],['explore','Terpopuler'],['saved','Naskah Tersimpan'],['people','Anggota'],['profile','Profil Saya']].map(([key,label])=><button key={key} className={tab===key?'active':''} onClick={()=>setTab(key)}>{label}</button>)}</div>
-    {tab==='profile'&&<><MemberProfile session={session} onLogin={onLogin}/><section className="member-section"><h2>Portofolio Saya</h2>{scripts.filter(s=>s.created_by===uid).map(s=><article className="member-script-row" key={s.id}><div><b>{s.title}</b><small>{s.script_type} · {s.year||'—'}</small></div><button onClick={()=>onOpenScript?.(s)}>Lihat ↗</button></article>)}{!scripts.some(s=>s.created_by===uid)&&<p className="member-empty">Naskah yang kamu unggah dan terbitkan akan muncul di sini.</p>}</section></>}
+    {tab==='profile'&&<><MemberProfile session={session} onLogin={onLogin}/><section className="member-section"><h2>Portofolio & Status Kiriman</h2>{scripts.filter(s=>s.created_by===uid).map(s=><article className="member-script-row" key={s.id}><div><b>{s.title}</b><small>{s.script_type} · {s.year||'—'} · {s.submission_status==='pending'?'Menunggu moderasi':s.submission_status==='rejected'?'Ditolak / perlu perbaikan':s.is_published?'Sudah terbit':'Draft'}</small></div>{s.is_published&&<button onClick={()=>onOpenScript?.(s)}>Lihat ↗</button>}</article>)}{!scripts.some(s=>s.created_by===uid)&&<p className="member-empty">Kiriman naskahmu akan muncul di sini beserta status moderasinya.</p>}</section></>}
     {tab==='saved'&&<section className="member-section"><h2>Naskah Favorit</h2>{favorites.length?favorites.map(s=><article className="member-script-row" key={s.id}><div><b>{s.title}</b><small>{s.author||'Penulis belum dicantumkan'} · {s.script_type}</small></div><button onClick={()=>onOpenScript?.(s)}>Baca naskah ↗</button></article>):<p className="member-empty">Belum ada naskah yang disimpan.</p>}</section>}
     {['feed','following','explore'].includes(tab)&&<section className="member-section"><h2>{tab==='following'?'Aktivitas Penulis yang Diikuti':tab==='explore'?'Jelajahi Naskah':'Naskah Terbaru'}</h2>{visibleScripts.length?visibleScripts.map(s=><article className="member-script-row" key={s.id}><div><b>{s.title}</b><small>{s.author||'Penulis belum dicantumkan'} · {s.theatre_categories?.name||s.script_type} · {s.year||'—'}</small></div><button onClick={()=>onOpenScript?.(s)}>Baca naskah ↗</button></article>):<p className="member-empty">{tab==='following'?'Belum ada naskah dari penulis yang kamu ikuti.':'Belum ada naskah yang diterbitkan.'}</p>}</section>}
     {tab==='people'&&<section className="member-section"><div className="member-section-head"><h2>Direktori Anggota</h2><label className="member-search"><Search size={15}/><input placeholder="Cari anggota..." value={search} onChange={e=>setSearch(e.target.value)}/></label></div><div className="member-directory">{visiblePeople.map(p=><article className="member-person" key={p.id}><button className="member-person-main" onClick={()=>openProfile(p)}><Avatar url={p.avatar_url} name={p.display_name}/><span><b>{p.display_name||'Anggota KOMSI'}</b><small>{p.bio||'Anggota komunitas KOMSI'}</small></span></button><button className="member-follow-button" disabled={busy} onClick={()=>toggleFollow(p)}>{following.some(x=>x.id===p.id)?'Mengikuti':'Ikuti'}</button></article>)}</div>{!visiblePeople.length&&<p className="member-empty">Anggota tidak ditemukan.</p>}</section>}

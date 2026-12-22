@@ -22,8 +22,8 @@ jobs:
       - run: npm install
       - run: npm run build
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_URL: https://eamfpxmetxckgmbkxwqy.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_d2UQ87qwr7bpkHmHxnEWEA_l9y7AOcJ
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

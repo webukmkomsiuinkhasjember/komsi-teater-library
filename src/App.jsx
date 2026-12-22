@@ -15,7 +15,7 @@ function App(){
   const admin=session?.user?.app_metadata?.role==='admin';
   const detail=items.find(x=>x.id===window.location.hash.replace('#naskah/',''));
   async function load(){
-    if(!supabase)return;
+    if(!supabase){setNotice('Koneksi Supabase belum tersedia. Periksa konfigurasi deployment.');return;}
     const [c,r]=await Promise.all([
       supabase.from('theatre_categories').select('*').order('name'),
       (admin?supabase.from('theatre_scripts').select('*,theatre_categories!theatre_scripts_category_id_fkey(name)'):supabase.from('theatre_scripts').select('*,theatre_categories!theatre_scripts_category_id_fkey(name)').eq('is_published',true)).order('created_at',{ascending:false})
@@ -32,7 +32,7 @@ function App(){
       setStats({total:all.count||0,published:pub.count||0,drafts:draft.count||0,views:views.count||0});
     }
   }
-  useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setSession(data.session));const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s));return()=>subscription.unsubscribe();},[]);
+  useEffect(()=>{if(!supabase){setNotice('Koneksi database belum dikonfigurasi. Fitur katalog, login, upload, dan komentar belum dapat digunakan.');return;}supabase.auth.getSession().then(({data})=>setSession(data.session));const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s));return()=>subscription.unsubscribe();},[]);
   useEffect(()=>{load();},[admin]);
   useEffect(()=>{if(!supabase||admin)return;supabase.from('theatre_view_events').insert({page_path:page==='home'?'/':'/'+page}).then(({error})=>{if(error)console.warn(error.message);});},[page,admin]);
   useEffect(()=>{if(!notice)return;const t=setTimeout(()=>setNotice(''),6000);return()=>clearTimeout(t);},[notice]);

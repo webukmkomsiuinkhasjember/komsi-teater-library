@@ -171,8 +171,10 @@ function App(){
       else if(/profil|akun/.test(label)) destination.hash='profil';
       else if(/beranda|home|logo/.test(label)) destination.hash='';
     }
-    const opened=window.open(destination.toString(),'_blank','noopener,noreferrer');
-    if(!opened) window.location.assign(destination.toString());
+    // Open the original page in a separate tab without navigating the embed frame.
+    // Do not redirect the current frame when a popup is blocked or window.open returns null.
+    const opened=window.open(destination.toString(),'_blank');
+    if(opened) opened.opener=null;
   };
   const handleEmbedClickCapture=e=>{
     const control=e.target.closest('button,a,[role="button"],input[type="submit"],[data-embed-link]');

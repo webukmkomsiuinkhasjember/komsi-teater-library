@@ -18,7 +18,7 @@ function youtubeId(value){
 }
 function mediaUrl(path){return path?supabase?.storage.from(BUCKET).getPublicUrl(path).data.publicUrl:null;}
 
-export function MediaShowcase({isAdmin=false,session}){
+export function MediaShowcase({isAdmin=false,session,logoUrl=''}){
  const [items,setItems]=useState([]),[detailId,setDetailId]=useState(()=>window.location.hash.startsWith('#dokumentasi/')?window.location.hash.slice(13):''),[loading,setLoading]=useState(true),[type,setType]=useState('photo'),[title,setTitle]=useState(''),[description,setDescription]=useState(''),[youtube,setYoutube]=useState(''),[file,setFile]=useState(null),[published,setPublished]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[editing,setEditing]=useState(false),[editType,setEditType]=useState('photo'),[editTitle,setEditTitle]=useState(''),[editDescription,setEditDescription]=useState(''),[editYoutube,setEditYoutube]=useState(''),[editFile,setEditFile]=useState(null),[editPublished,setEditPublished]=useState(true);
  async function load(){
   setLoading(true);
@@ -100,7 +100,7 @@ export function MediaShowcase({isAdmin=false,session}){
      <h1>{selected.title}</h1>
      {selected.description?<p className="media-detail-description">{selected.description}</p>:<p className="media-detail-description media-detail-no-description">Belum ada keterangan untuk dokumentasi ini.</p>}
      {selected.media_type==='youtube'&&<a className="media-original-link" href={selected.youtube_url} target="_blank" rel="noreferrer"><PlayCircle size={15}/> Tonton langsung di YouTube <ExternalLink size={13}/></a>}
-     <div className="media-detail-credit"><span className="media-detail-mark" aria-label="Logo KOMSI">KOMSI</span><span><b>UKM KOMUNITAS SENI</b><small>UIN KHAS JEMBER · KOMSI TEATER LIBRARY</small></span></div>
+     <div className="media-detail-credit"><span className="media-detail-mark" aria-label="Logo KOMSI">{logoUrl?<img src={logoUrl} alt="Logo KOMSI"/>:<b>KOMSI</b>}</span><span><b>UKM KOMUNITAS SENI</b><small>UIN KHAS JEMBER · KOMSI TEATER LIBRARY</small></span></div>
      {isAdmin&&<div className="media-admin-actions"><button type="button" className="media-edit" onClick={()=>beginEdit(selected)}><Pencil size={14}/> Edit dokumentasi</button><button type="button" className="media-delete" onClick={()=>remove(selected)}><Trash2 size={14}/> Hapus dokumentasi</button></div>}
     </div>
    </article>

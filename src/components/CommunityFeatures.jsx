@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { UploadCloud, MessageCircle, Send, Clock3, CheckCircle2 } from 'lucide-react';
 
-const BUCKET = 'theatre-archive';
+const BUCKET = 'theatre-submissions';
 const cleanSlug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100);
 
 export function PublicSubmission({session,onLogin}){

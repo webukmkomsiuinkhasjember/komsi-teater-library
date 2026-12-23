@@ -148,8 +148,38 @@ function App(){
     if(error||!data?.signedUrl){popup.close();setNotice('Dokumen tidak dapat dibuka: '+(error?.message||'Tautan dokumen tidak tersedia.'));return;}
     popup.location.replace(data.signedUrl);
   }
-  const openOriginalFromEmbed=()=>{const originalUrl=new URL(window.location.href);originalUrl.search='';originalUrl.hash='';try{window.top.location.href=originalUrl.toString();}catch{window.open(originalUrl.toString(),'_top');}};
-  const handleEmbedClickCapture=e=>{const control=e.target.closest('button,a,[role="button"],input[type="submit"]');if(!control)return;e.preventDefault();e.stopPropagation();openOriginalFromEmbed();};
+  const openOriginalFromEmbed=(control)=>{
+    const baseUrl=new URL(window.location.href);
+    baseUrl.search='';
+    baseUrl.hash='';
+    let destination=null;
+    if(control?.matches('a[href]')){
+      const href=control.getAttribute('href');
+      if(href&&href!=='#'&&!/^javascript:/i.test(href)){
+        destination=new URL(href,baseUrl);
+        destination.searchParams.delete('embed');
+        destination.searchParams.delete('id');
+      }
+    }
+    if(!destination){
+      destination=new URL(baseUrl);
+      const label=(control?.getAttribute('aria-label')||control?.innerText||control?.textContent||'').trim().toLocaleLowerCase('id');
+      if(/jelajahi|katalog|arsip|koleksi/.test(label)) destination.hash='katalog';
+      else if(/komunitas/.test(label)) destination.hash='komunitas';
+      else if(/tentang/.test(label)) destination.hash='tentang';
+      else if(/profil|akun/.test(label)) destination.hash='profil';
+      else if(/beranda|home|logo/.test(label)) destination.hash='';
+    }
+    const opened=window.open(destination.toString(),'_blank','noopener,noreferrer');
+    if(!opened) window.location.assign(destination.toString());
+  };
+  const handleEmbedClickCapture=e=>{
+    const control=e.target.closest('button,a,[role="button"],input[type="submit"],[data-embed-link]');
+    if(!control)return;
+    e.preventDefault();
+    e.stopPropagation();
+    openOriginalFromEmbed(control);
+  };
   const embedMode=new URLSearchParams(window.location.search).has('embed');
   const embedParam=new URLSearchParams(window.location.search).get('embed');
   const embedHome=embedMode&&(!embedParam||embedParam==='1'||embedParam==='home');

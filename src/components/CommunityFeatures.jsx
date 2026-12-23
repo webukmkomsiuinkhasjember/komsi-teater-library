@@ -5,9 +5,10 @@ import { UploadCloud, MessageCircle, Send, Clock3, CheckCircle2 } from 'lucide-r
 const BUCKET = 'theatre-submissions';
 const cleanSlug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100);
 
-export function PublicSubmission({session,onLogin}){
+export function PublicSubmission({session,onLogin,initialSubmission,onResubmitted}){
   const [open,setOpen]=useState(false),[title,setTitle]=useState(''),[author,setAuthor]=useState(''),[synopsis,setSynopsis]=useState('');
   const [kind,setKind]=useState('Naskah'),[file,setFile]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+  useEffect(()=>{if(!initialSubmission)return;setTitle(initialSubmission.title||'');setAuthor(initialSubmission.author||'');setSynopsis(initialSubmission.synopsis||'');setKind(initialSubmission.script_type||'Naskah');setFile(null);setOpen(true);setMessage('Lengkapi atau perbaiki naskah sebelumnya, lalu unggah PDF versi terbaru. Kiriman baru akan dibuat; riwayat penolakan lama tetap tersimpan.');},[initialSubmission]);
   async function submit(e){
     e.preventDefault(); if(busy)return;
     if(!session?.user){setMessage('Silakan masuk ke akun terlebih dahulu untuk mengirim naskah.');onLogin?.();return;}
@@ -24,7 +25,7 @@ export function PublicSubmission({session,onLogin}){
       const result=await supabase.from('theatre_scripts').insert(payload);
       if(result.error){await supabase.storage.from(BUCKET).remove([path]);throw result.error;}
       setMessage('Terima kasih! Naskah terkirim dan menunggu pemeriksaan pengelola KOMSI.');
-      setTitle('');setAuthor('');setSynopsis('');setFile(null);
+      setTitle('');setAuthor('');setSynopsis('');setFile(null);onResubmitted?.();
     }catch(err){setMessage('Pengiriman gagal: '+err.message);}
     finally{setBusy(false);}
   }

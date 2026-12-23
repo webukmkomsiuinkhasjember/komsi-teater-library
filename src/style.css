@@ -307,3 +307,33 @@ footer span,footer small{color:#8a817d}
 }
 @media(max-width:390px){.cards{grid-template-columns:1fr}.home-script-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-script-cover{height:155px}}
 @media(prefers-reduced-motion:reduce){.cards article{transition:none}}
+
+
+/* Community page layout refresh */
+.community-hub{max-width:1180px;padding-top:34px}
+.community-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:28px;align-items:center;position:relative;overflow:hidden;margin:0 0 34px;padding:clamp(25px,4vw,46px);border:1px solid #eadfda;border-radius:20px;background:radial-gradient(circle at 90% 10%,#f0dfe0 0,transparent 34%),linear-gradient(125deg,#fff 0%,#f8f3f0 58%,#f1e8e4 100%)}
+.community-hero:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #8c29381c;border-radius:50%;right:-90px;bottom:-145px;pointer-events:none}
+.community-hero-copy{position:relative;z-index:1}
+.community-hero-copy h1{margin:10px 0 12px;font:800 clamp(34px,5vw,56px) Manrope;letter-spacing:-.045em;color:#292323;line-height:1.08}
+.community-hero-copy h1 i{color:#8c2938;font-style:normal}
+.community-hero-copy>p{max-width:560px;margin:0;color:#756963;font-size:13px;line-height:1.85}
+.community-live{display:inline-flex;align-items:center;gap:8px;margin-top:23px;padding:8px 11px;border:1px solid #e8d8d4;border-radius:30px;background:#fff;color:#8c2938;font-size:9px;font-weight:800;letter-spacing:.08em}
+.community-live i{width:7px;height:7px;border-radius:50%;background:#4b9a70;box-shadow:0 0 0 4px #4b9a701c}
+.community-overview{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.community-overview>div{display:flex;flex-direction:column;gap:5px;min-height:94px;justify-content:center;padding:17px 19px;border:1px solid #eee3de;border-radius:13px;background:#ffffffd9;box-shadow:0 4px 15px #4a29200a}
+.community-overview b{font:800 27px Manrope;color:#8c2938;font-variant-numeric:tabular-nums}
+.community-overview span{font-size:10px;color:#82746e}
+.community-section-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:0 0 12px}
+.community-section-heading h2{margin:5px 0 0;font:800 21px Manrope;color:#292323}
+.community-section-heading>p{margin:0;color:#8a7d77;font-size:11px}
+.community-hub>.member-tabs{margin:0 0 20px;padding:0 0 14px;border:0;gap:9px}
+.community-hub>.member-tabs button{border-radius:10px;padding:11px 16px;background:#fff;border-color:#e9e2de;color:#625752;font-weight:650;transition:background .18s,border-color .18s,color .18s}
+.community-hub>.member-tabs button.active{background:#8c2938;border-color:#8c2938;color:#fff;box-shadow:0 5px 14px #8c293826}
+.community-hub .member-section{margin:0;padding:24px;border-radius:16px;border-color:#ece6e2;box-shadow:0 5px 22px #31211b08}
+.community-hub .member-section h2{font-size:20px}
+.community-hub .member-script-row{padding:16px 4px}
+.community-hub .member-script-row>button,.community-hub .member-follow-button{border-radius:8px}
+.community-hub .member-directory{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.community-hub .member-person{border-radius:12px;border-color:#eee8e4;padding:14px}
+@media(max-width:760px){.community-hub{padding-top:24px}.community-hero{grid-template-columns:1fr;gap:22px;margin-bottom:26px;padding:25px 21px;border-radius:16px}.community-overview{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.community-overview>div{min-height:76px;padding:11px 9px}.community-overview b{font-size:22px}.community-overview span{font-size:9px}.community-section-heading{align-items:flex-start;flex-direction:column;gap:5px}.community-hub>.member-tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:10px}.community-hub>.member-tabs button{flex:0 0 auto}.community-hub .member-section{padding:17px}}
+@media(max-width:430px){.community-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.community-overview>div{min-height:68px}.community-hub .member-directory{grid-template-columns:1fr}.community-live{font-size:8px;letter-spacing:.04em}}

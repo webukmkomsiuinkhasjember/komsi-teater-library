@@ -24,7 +24,8 @@ function App(){
   const [catName,setCatName]=useState(''),[catDesc,setCatDesc]=useState(''),[adminMembers,setAdminMembers]=useState([]),[memberSearch,setMemberSearch]=useState(''),[stats,setStats]=useState({total:0,published:0,drafts:0,views:0,members:0,likes:0,follows:0,mediaTotal:0,mediaPublished:0,mediaHidden:0});
   const [adminSection,setAdminSection]=useState('overview'),[adminSearch,setAdminSearch]=useState('');
   const [brandLogoUrl,setBrandLogoUrl]=useState(()=>supabase?.storage.from('theatre-archive').getPublicUrl(KOMSI_LOGO_PATH).data.publicUrl||'');
-  const [brandLogoAvailable,setBrandLogoAvailable]=useState(true),[brandLogoFile,setBrandLogoFile]=useState(null),[brandLogoBusy,setBrandLogoBusy]=useState(false);\n  const [newAdminName,setNewAdminName]=useState(''),[newAdminEmail,setNewAdminEmail]=useState(''),[newAdminPassword,setNewAdminPassword]=useState(''),[adminCreateBusy,setAdminCreateBusy]=useState(false);
+  const [brandLogoAvailable,setBrandLogoAvailable]=useState(true),[brandLogoFile,setBrandLogoFile]=useState(null),[brandLogoBusy,setBrandLogoBusy]=useState(false);
+  const [newAdminName,setNewAdminName]=useState(''),[newAdminEmail,setNewAdminEmail]=useState(''),[newAdminPassword,setNewAdminPassword]=useState(''),[adminCreateBusy,setAdminCreateBusy]=useState(false);
   const role=session?.user?.app_metadata?.role;
   const admin=role==='admin'||role==='super_admin';
   const superAdmin=role==='super_admin';
@@ -144,6 +145,7 @@ function App(){
   }
   async function createAdminAccount(e){
     e.preventDefault();
+    const formElement=e.currentTarget;
     if(!superAdmin||!session?.user||adminCreateBusy)return;
     const name=newAdminName.trim(),target=newAdminEmail.trim().toLowerCase();
     if(!name||!target||newAdminPassword.length<8){setNotice('Lengkapi nama, email valid, dan password minimal 8 karakter.');return;}
@@ -153,7 +155,7 @@ function App(){
       if(error)throw error;
       if(!data?.success)throw new Error(data?.error||'Pembuatan akun admin gagal.');
       setNewAdminName('');setNewAdminEmail('');setNewAdminPassword('');
-      e.currentTarget?.reset?.();
+      formElement.reset();
       setNotice('Akun admin '+target+' berhasil dibuat. Admin dapat langsung masuk menggunakan email dan password yang ditetapkan.');
     }catch(err){setNotice('Gagal membuat akun admin: '+(err?.message||'Terjadi kesalahan.'));}
     finally{setAdminCreateBusy(false);}

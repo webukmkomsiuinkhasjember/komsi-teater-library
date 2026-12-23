@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from './lib/supabase';
+import { compressImageUnder1MB } from './lib/imageCompression';
 import { PublicSubmission, ScriptComments } from './components/CommunityFeatures';
 import { MediaShowcase } from './components/MediaShowcase';
 import { ScriptSocial, NotificationCenter, MemberProfile, MemberHub } from './components/MemberFeatures';
@@ -8,27 +9,8 @@ import { BookOpen, Search, LogIn, LogOut, Plus, Pencil, Trash2, X, FileText, Dow
 const emptyForm = { title:'', author:'', category_id:'', synopsis:'', script_type:'Naskah', year:'', language:'Indonesia', is_published:false };
 const nav = [['Beranda','home'],['Katalog Naskah','catalog'],['Komunitas','community'],['Profil','profile'],['Tentang','about']];
 
-const MAX_ARTWORK_BYTES=1024*1024-1024;
 const AUTH_REDIRECT_URL='https://webukmkomsiuinkhasjember.github.io/komsi-teater-library/';
 function formatBytes(bytes){return bytes<1048576?(bytes/1024).toFixed(0)+' KB':(bytes/1048576).toFixed(2)+' MB';}
-async function compressArtwork(file){
- if(!file||!file.type.startsWith('image/'))throw new Error('Pilih file gambar untuk artwork.');
- if(file.size>15*1048576)throw new Error('Ukuran gambar asli maksimal 15 MB.');
- let bitmap;try{bitmap=await createImageBitmap(file);}catch{throw new Error('Gambar tidak dapat dibaca.');}
- try{
-  const canvas=document.createElement('canvas');let scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
-  for(let pass=0;pass<8;pass++){
-   canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-   const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-   for(let quality=0.86;quality>=0.42;quality-=0.08){
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
-    if(blob&&blob.size<=MAX_ARTWORK_BYTES){const dot=file.name.lastIndexOf('.');const base=dot>0?file.name.slice(0,dot):file.name;return new File([blob],(base||'artwork')+'.webp',{type:'image/webp',lastModified:Date.now()});}
-   }
-   scale*=0.78;
-  }
-  throw new Error('Artwork belum bisa dikompres di bawah 1 MB. Coba gambar dengan resolusi lebih kecil.');
- }finally{bitmap.close?.();}
-}
 const publicArtworkUrl=path=>path?supabase?.storage.from('theatre-archive').getPublicUrl(path).data.publicUrl:null;
 
 function App(){
@@ -87,7 +69,7 @@ function App(){
     e.preventDefault();if(saving||!session?.user)return; if(!form.title.trim()){setNotice('Judul naskah wajib diisi.');return;}
     setSaving(true);
     try{
-      const optimizedCover=cover?await compressArtwork(cover):null;
+      const optimizedCover=cover?await compressImageUnder1MB(cover):null;
       if(optimizedCover)setCoverInfo('Ukuran setelah kompresi: '+formatBytes(optimizedCover.size)+'.');
       const payload={title:form.title.trim(),slug:(form.title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Date.now().toString(36)),author:form.author.trim(),category_id:form.category_id||null,synopsis:form.synopsis,script_type:form.script_type,year:form.year?Number(form.year):null,language:form.language,is_published:!!form.is_published,updated_at:new Date().toISOString()};
       let row;
@@ -186,7 +168,7 @@ function App(){
   </nav>
   <footer><b>KOMSI TEATER LIBRARY</b><span>HARMONIS · KRITIS · KREATIF</span><small>© UKM KOMSI UIN KHAS JEMBER</small></footer>
   {loginOpen&&<div className="shade"><form className="dialog" onSubmit={authMode==='login'?signIn:signUp}><button type="button" className="close" onClick={()=>setLoginOpen(false)}><X/></button><h2>{authMode==='login'?'Masuk Akun':'Buat Akun Publik'}</h2>{authMode==='signup'&&<><p className="auth-intro">Daftar gratis untuk bergabung dengan komunitas, mengirim naskah, memberi komentar, dan menyimpan koleksi.</p><label>Nama tampilan<input required maxLength="80" value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="Nama yang ditampilkan"/></label></>}<label>Email<input type="email" required autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input type="password" minLength="8" required autoComplete={authMode==='login'?'current-password':'new-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Minimal 8 karakter"/></label>{authMode==='signup'&&<label>Ulangi password<input type="password" minLength="8" required autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/></label>}<button className="primary">{authMode==='login'?'Masuk':'Daftar Sekarang'}</button><p className="auth-switch">{authMode==='login'?'Belum punya akun?':'Sudah punya akun?'} <button type="button" onClick={()=>setAuthMode(authMode==='login'?'signup':'login')}>{authMode==='login'?'Daftar anggota':'Masuk'}</button></p>{authMode==='login'&&<p className="auth-switch"><button type="button" onClick={resendConfirmation}>Kirim ulang email verifikasi</button></p>}</form></div>}
-  {modal&&<div className="shade"><form className="dialog wide" onSubmit={save}><button type="button" className="close" onClick={()=>setModal(false)}><X/></button><h2>{editing?'Edit':'Tambah'} Arsip Naskah</h2><label>Judul naskah<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label><label>Penulis<input value={form.author} onChange={e=>setForm({...form,author:e.target.value})}/></label><label>Kategori<select value={form.category_id} onChange={e=>setForm({...form,category_id:e.target.value})}><option value="">Tanpa kategori</option>{cats.map(c=><option value={c.id}>{c.name}</option>)}</select></label><div className="form-grid"><label>Jenis arsip<select value={form.script_type} onChange={e=>setForm({...form,script_type:e.target.value})}><option>Naskah</option><option>Monolog</option><option>Drama</option><option>Referensi</option><option>Dokumentasi</option></select></label><label>Tahun<input type="number" min="1900" max="2100" value={form.year} onChange={e=>setForm({...form,year:e.target.value})}/></label><label>Bahasa<input value={form.language} onChange={e=>setForm({...form,language:e.target.value})}/></label></div><label>Sinopsis / keterangan<textarea rows="5" value={form.synopsis} onChange={e=>setForm({...form,synopsis:e.target.value})}/></label><label>File naskah (PDF)<input type="file" accept="application/pdf" onChange={e=>setFile(e.target.files?.[0]||null)}/></label><label>Artwork / Cover naskah<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const selected=e.target.files?.[0]||null;setCover(selected);setCoverInfo(selected?'Ukuran awal: '+formatBytes(selected.size)+'. Akan otomatis dikompres sebelum upload.':'');if(coverPreview)URL.revokeObjectURL(coverPreview);setCoverPreview(selected?URL.createObjectURL(selected):'');}}/><small>JPG, PNG, atau WebP · maksimal 15 MB sebelum kompresi. Otomatis dikonversi ke WebP dan dikompres hingga di bawah 1 MB sebelum masuk Supabase.</small>{coverPreview&&<div className="artwork-preview"><img src={coverPreview} alt="Pratinjau artwork"/><span>{coverInfo}</span></div>}</label><label className="check"><input type="checkbox" checked={form.is_published} onChange={e=>setForm({...form,is_published:e.target.checked})}/> Terbitkan untuk publik</label><button className="primary" disabled={saving}>{saving?'Menyimpan...':'Simpan Arsip'}</button></form></div>}
+  {modal&&<div className="shade"><form className="dialog wide" onSubmit={save}><button type="button" className="close" onClick={()=>setModal(false)}><X/></button><h2>{editing?'Edit':'Tambah'} Arsip Naskah</h2><label>Judul naskah<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label><label>Penulis<input value={form.author} onChange={e=>setForm({...form,author:e.target.value})}/></label><label>Kategori<select value={form.category_id} onChange={e=>setForm({...form,category_id:e.target.value})}><option value="">Tanpa kategori</option>{cats.map(c=><option value={c.id}>{c.name}</option>)}</select></label><div className="form-grid"><label>Jenis arsip<select value={form.script_type} onChange={e=>setForm({...form,script_type:e.target.value})}><option>Naskah</option><option>Monolog</option><option>Drama</option><option>Referensi</option><option>Dokumentasi</option></select></label><label>Tahun<input type="number" min="1900" max="2100" value={form.year} onChange={e=>setForm({...form,year:e.target.value})}/></label><label>Bahasa<input value={form.language} onChange={e=>setForm({...form,language:e.target.value})}/></label></div><label>Sinopsis / keterangan<textarea rows="5" value={form.synopsis} onChange={e=>setForm({...form,synopsis:e.target.value})}/></label><label>File naskah (PDF)<input type="file" accept="application/pdf" onChange={e=>setFile(e.target.files?.[0]||null)}/></label><label>Artwork / Cover naskah<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const selected=e.target.files?.[0]||null;setCover(selected);setCoverInfo(selected?'Ukuran awal: '+formatBytes(selected.size)+'. Akan otomatis dikompres sebelum upload.':'');if(coverPreview)URL.revokeObjectURL(coverPreview);setCoverPreview(selected?URL.createObjectURL(selected):'');}}/><small>JPG, PNG, atau WebP · maksimal 20 MB sebelum kompresi. Otomatis dikonversi ke WebP dan dikompres hingga di bawah 1 MB sebelum masuk Supabase.</small>{coverPreview&&<div className="artwork-preview"><img src={coverPreview} alt="Pratinjau artwork"/><span>{coverInfo}</span></div>}</label><label className="check"><input type="checkbox" checked={form.is_published} onChange={e=>setForm({...form,is_published:e.target.checked})}/> Terbitkan untuk publik</label><button className="primary" disabled={saving}>{saving?'Menyimpan...':'Simpan Arsip'}</button></form></div>}
   {notice&&<button className="notice" onClick={()=>setNotice('')}>{notice} ×</button>}</>;
 }
 export default App;

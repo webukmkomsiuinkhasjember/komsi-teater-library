@@ -872,3 +872,53 @@ header nav button.active:after{content:"";position:absolute;left:0;right:0;botto
 .comment-tools .comment-delete{display:inline-flex;align-items:center;gap:5px;margin-left:5px;color:#a34a50}
 .comment-tools .comment-delete:disabled{opacity:.55;cursor:wait}
 .comment-tools .comment-delete:hover{color:#7f202c}
+
+
+/* Instagram-inspired comment conversation */
+.ig-comments{padding:24px;background:#fff;border:1px solid #eee7e3;border-radius:15px}
+.ig-comments .comments-heading{gap:9px;margin-bottom:15px}
+.ig-comment-total{display:grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:20px;background:#f5eeee;color:#852f3d;font-size:10px;font-weight:800}
+.ig-main-composer{display:flex;align-items:center;gap:10px;padding:12px 0 15px;border-bottom:1px solid #f0eae7}
+.ig-comment-avatar{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;overflow:hidden;border-radius:50%;background:linear-gradient(135deg,#f2e4e1,#e7d3d1);color:#852f3d;font-size:13px;font-weight:800}
+.ig-comment-avatar img{width:100%;height:100%;object-fit:cover}
+.ig-main-composer textarea{flex:1;min-width:0;max-height:100px;resize:vertical;padding:10px 12px;border:1px solid #eee5e1;border-radius:20px;background:#fdfbf9;font:inherit;font-size:11px;outline:none}
+.ig-main-composer textarea:focus{border-color:#c79a9c}
+.ig-main-composer>button,.ig-reply-composer>div button:first-child,.ig-edit-box>div button:first-child{padding:8px 12px;border:0;border-radius:18px;background:#852f3d;color:#fff;font-size:10px;font-weight:800}
+.ig-main-composer>button:disabled{opacity:.45}
+.ig-comment-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0 5px;color:#97898a;font-size:9px}
+.ig-comment-toolbar select{padding:7px 9px;border:1px solid #eee5e1;border-radius:8px;background:#fff;color:#6d5c5d;font-size:9px}
+.ig-comment{margin:10px 0;padding:7px 0;border:0;background:transparent}
+.ig-comment-main{display:flex;align-items:flex-start;gap:9px}
+.ig-comment-main>.ig-comment-content{flex:1;min-width:0}
+.ig-comment-bubble{display:block;padding:10px 12px;border-radius:0 13px 13px 13px;background:#f7f4f2;color:#4a3d3d;font-size:11px;line-height:1.65;overflow-wrap:anywhere}
+.ig-comment-bubble>b{display:inline;margin-right:7px;color:#34272a;font-weight:800}
+.ig-comment-text{white-space:pre-wrap}
+.ig-comment-meta{display:flex;align-items:center;gap:12px;padding:6px 2px;color:#9a8989;font-size:9px}
+.ig-comment-meta button{padding:0;border:0;background:transparent;color:#826f70;font-size:9px;font-weight:800}
+.ig-comment-meta button:hover{color:#852f3d}
+.ig-like-button{flex:0 0 25px;width:25px;height:27px;padding:0;border:0;background:transparent;color:#8e7d7e;font-size:22px;line-height:1}
+.ig-like-button.liked{color:#d33b55}.ig-like-button:disabled{opacity:.5}
+.ig-like-count{margin:-3px 0 0 43px;color:#5d4c4e;font-size:9px;font-weight:800}
+.ig-comment-reply{margin-top:8px!important;padding:0!important}
+.ig-comment-reply .ig-comment-avatar{flex-basis:28px;width:28px;height:28px;font-size:11px}
+.ig-comment-reply .ig-comment-bubble{padding:8px 10px;font-size:10px}
+.ig-reply-composer{display:grid;gap:7px;margin:8px 0 10px;padding:10px;border:1px solid #eee5e1;border-radius:11px;background:#fff}
+.ig-reply-label{color:#9a8989;font-size:9px}
+.ig-reply-composer textarea,.ig-edit-box textarea{width:100%;min-width:0;resize:vertical;padding:9px;border:1px solid #e9dfdc;border-radius:8px;font:inherit;font-size:10px}
+.ig-reply-composer>div,.ig-edit-box>div{display:flex;gap:7px;align-items:center}
+.ig-reply-composer>div button:last-child,.ig-edit-box>div button:last-child{padding:8px 10px;border:0;background:transparent;color:#8a7778;font-size:10px}
+.ig-edit-box{display:grid;gap:7px;margin-top:8px}
+.ig-comments .comment-login-prompt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #f0eae7}
+.ig-comments .comment-login-prompt p{margin:0;color:#827476;font-size:10px}
+.ig-comments .comment-login-prompt .primary{flex:0 0 auto;margin:0;padding:9px 12px}
+@media(max-width:600px){
+ .ig-comments{padding:16px 13px;border-radius:12px}
+ .ig-main-composer{gap:7px}.ig-main-composer .ig-comment-avatar{flex-basis:30px;width:30px;height:30px}
+ .ig-main-composer textarea{padding:9px 10px;font-size:10px}
+ .ig-main-composer>button{padding:8px 10px;font-size:9px}
+ .ig-comment-main{gap:7px}.ig-comment-main>.ig-comment-avatar{flex-basis:30px;width:30px;height:30px}
+ .ig-comment-bubble{padding:9px 10px;font-size:10px}
+ .ig-comment-meta{gap:10px;font-size:8px}.ig-comment-meta button{font-size:8px}
+ .ig-like-button{flex-basis:22px;width:22px;font-size:20px}
+ .ig-comments .comment-login-prompt{align-items:flex-start;flex-direction:column}
+}

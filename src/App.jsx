@@ -188,7 +188,7 @@ function App(){
   };
   const embedMode=new URLSearchParams(window.location.search).has('embed');
   const embedParam=new URLSearchParams(window.location.search).get('embed');
-  const embedHome=embedMode&&(!embedParam||embedParam==='1'||embedParam==='home');
+  const embedHome=embedMode&&(!embedParam||['1','home','true','beranda'].includes(embedParam.toLowerCase()));
   const embedScriptId=embedParam&&embedParam!=='1'&&embedParam!=='home'?embedParam:new URLSearchParams(window.location.search).get('id');
   const current=embedMode?items.find(x=>x.id===embedScriptId&&x.is_published):items.find(x=>x.id===window.location.hash.replace('#naskah/',''));
   const embedDocumentUrl=current?.document_path?supabase?.storage.from('theatre-archive').getPublicUrl(current.document_path).data.publicUrl:null;

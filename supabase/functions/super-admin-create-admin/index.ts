@@ -16,7 +16,7 @@ Deno.serve(async (req: Request) => {
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !serviceKey) return respond({ error: "Konfigurasi server Supabase belum lengkap." }, 500);
-  const token = req.headers.get("Authorization")?.replace(/^Bearer\\s+/i, "").trim();
+  const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "").trim();
   if (!token) return respond({ error: "Sesi Super Admin tidak ditemukan." }, 401);
 
   const root = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
@@ -30,7 +30,7 @@ Deno.serve(async (req: Request) => {
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body.password === "string" ? body.password : "";
   const displayName = typeof body.displayName === "string" ? body.displayName.trim() : "";
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return respond({ error: "Alamat email tidak valid." }, 400);
+  if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) return respond({ error: "Alamat email tidak valid." }, 400);
   if (password.length < 8 || password.length > 72) return respond({ error: "Password harus terdiri dari 8–72 karakter." }, 400);
   if (!displayName || displayName.length > 80) return respond({ error: "Nama admin wajib diisi (maksimal 80 karakter)." }, 400);
 

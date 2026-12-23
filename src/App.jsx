@@ -164,7 +164,8 @@ function App(){
     if(!destination){
       destination=new URL(baseUrl);
       const label=(control?.getAttribute('aria-label')||control?.innerText||control?.textContent||'').trim().toLocaleLowerCase('id');
-      if(/jelajahi|katalog|arsip|koleksi/.test(label)) destination.hash='katalog';
+      // All homepage archive/catalog CTAs must open the real catalog route.
+      if(/buka katalog|jelajah(i)? arsip|semua naskah|lihat semua|katalog|arsip|koleksi/.test(label)) destination.hash='katalog';
       else if(/komunitas/.test(label)) destination.hash='komunitas';
       else if(/tentang/.test(label)) destination.hash='tentang';
       else if(/profil|akun/.test(label)) destination.hash='profil';

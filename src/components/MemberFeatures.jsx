@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { compressImageUnder1MB } from '../lib/imageCompression';
 import { Heart, Bookmark, Bell, UserPlus, Check, Camera, Users, BookOpen, Eye, Search, UserRound, Pencil, X } from 'lucide-react';
 
 const initials=(name='K')=>String(name).trim().slice(0,1).toUpperCase()||'K';
@@ -96,12 +97,13 @@ export function MemberProfile({session,onLogin}){
     try{
       let avatar_url=profile.avatar_url;
       if(avatar){
-        if(!['image/jpeg','image/png','image/webp'].includes(avatar.type)||avatar.size>3*1024*1024)throw new Error('Foto harus JPG, PNG, WebP maksimal 3 MB.');
-        const ext=avatar.type==='image/jpeg'?'jpg':avatar.type==='image/png'?'png':'webp';
-        const path='member-avatars/'+session.user.id+'/avatar-'+Date.now()+'.'+ext;
-        const up=await supabase.storage.from('theatre-archive').upload(path,avatar,{upsert:true,contentType:avatar.type,cacheControl:'3600'});
+        if(!avatar.type?.startsWith('image/'))throw new Error('Pilih file gambar yang valid.');
+        const optimizedAvatar=await compressImageUnder1MB(avatar);
+        const path='member-avatars/'+session.user.id+'/avatar-'+Date.now()+'.webp';
+        const up=await supabase.storage.from('theatre-archive').upload(path,optimizedAvatar,{upsert:true,contentType:'image/webp',cacheControl:'3600'});
         if(up.error)throw up.error;uploaded=path;
         avatar_url=supabase.storage.from('theatre-archive').getPublicUrl(path).data.publicUrl;
+        setMessage('Foto profil dikompres otomatis menjadi '+(optimizedAvatar.size/1024).toFixed(0)+' KB.');
       }
       const {error}=await supabase.from('profiles').upsert({id:session.user.id,display_name:profile.display_name.trim(),bio:profile.bio.trim(),avatar_url,updated_at:new Date().toISOString()},{onConflict:'id'});
       if(error)throw error;setProfile(v=>({...v,avatar_url}));setAvatar(null);setMessage('Profil berhasil diperbarui.');
@@ -113,7 +115,7 @@ export function MemberProfile({session,onLogin}){
   if(!session?.user)return <div className="member-card"><h3>Ruang Anggota KOMSI</h3><p>Masuk untuk mengelola profil, menyimpan naskah, dan berinteraksi dengan anggota lain.</p><button className="primary" onClick={onLogin}>Masuk / Daftar</button></div>;
   return <form className="member-card profile-editor" onSubmit={save}>
     <div className="member-card-head"><div><small>AKUN ANGGOTA</small><h3>Profil Saya</h3></div><Avatar url={profile.avatar_url} name={profile.display_name} size={64}/></div>
-    <label>Foto profil (JPG, PNG, WebP · maks. 3 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setAvatar(e.target.files?.[0]||null)}/></label>
+    <label>Foto profil (JPG, PNG, WebP · maks. 20 MB sebelum kompresi)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setAvatar(e.target.files?.[0]||null)}/></label>
     <label>Nama tampilan<input value={profile.display_name} onChange={e=>setProfile({...profile,display_name:e.target.value})} required maxLength="80"/></label>
     <label>Bio singkat<textarea rows="3" maxLength="500" value={profile.bio} onChange={e=>setProfile({...profile,bio:e.target.value})}/></label>
     <div className="member-metrics"><span><Users size={15}/>{follows} Pengikut</span><span><UserPlus size={15}/>{following} Mengikuti</span><span><Eye size={15}/>{visits} Kunjungan profil</span></div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { compressImageUnder1MB } from '../lib/imageCompression';
 import { ImagePlus, Video, Trash2, ExternalLink, Images } from 'lucide-react';
 
 const BUCKET='theatre-archive';
@@ -29,19 +30,20 @@ export function MediaShowcase({isAdmin=false,session}){
   const yt=type==='youtube'?youtubeId(youtube):'';
   if(type==='youtube'&&!yt){setMessage('Masukkan tautan video YouTube yang valid.');return;}
   if(type!=='youtube'&&!file){setMessage('Pilih file gambar terlebih dahulu.');return;}
-  if(type!=='youtube'&&(!file.type.startsWith('image/')||file.size>15*1024*1024)){setMessage('Pilih gambar maksimal 15 MB.');return;}
+  if(type!=='youtube'&&(!file.type.startsWith('image/')||file.size>20*1024*1024)){setMessage('Pilih gambar maksimal 20 MB.');return;}
   setBusy(true);setMessage('');
   try{
-   let path=null;
+   let path=null,optimizedImage=null;
    if(type!=='youtube'){
-    const id=crypto.randomUUID(),ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
-    path='gallery/'+id+'/'+Date.now()+'.'+ext;
-    const {error}=await supabase.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type});
+    optimizedImage=await compressImageUnder1MB(file);
+    const id=crypto.randomUUID();
+    path='gallery/'+id+'/'+Date.now()+'.webp';
+    const {error}=await supabase.storage.from(BUCKET).upload(path,optimizedImage,{upsert:false,contentType:'image/webp',cacheControl:'31536000'});
     if(error)throw error;
    }
    const {error}=await supabase.from('theatre_media').insert({title:title.trim(),description:description.trim(),media_type:type,media_path:path,youtube_url:type==='youtube'?youtube.trim():null,is_published:published,created_by:session.user.id});
    if(error){if(path)await supabase.storage.from(BUCKET).remove([path]);throw error;}
-   setTitle('');setDescription('');setYoutube('');setFile(null);await load();setMessage('Media berhasil ditambahkan ke galeri.');
+   setTitle('');setDescription('');setYoutube('');setFile(null);await load();setMessage(optimizedImage?'Media berhasil ditambahkan. Gambar otomatis dikompres menjadi '+(optimizedImage.size/1024).toFixed(0)+' KB.':'Video berhasil ditambahkan ke galeri.');
   }catch(err){setMessage('Gagal menyimpan media: '+err.message);}
   finally{setBusy(false);}
  }
@@ -58,7 +60,7 @@ export function MediaShowcase({isAdmin=false,session}){
    <h3>Tambah media galeri</h3>
    <div className="media-form-grid"><label>Jenis media<select value={type} onChange={e=>setType(e.target.value)}><option value="photo">Foto dokumentasi</option><option value="poster">Poster kegiatan</option><option value="youtube">Video YouTube</option></select></label><label>Judul<input required maxLength="160" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Judul media"/></label></div>
    <label>Keterangan<textarea rows="2" maxLength="1200" value={description} onChange={e=>setDescription(e.target.value)} placeholder="Keterangan singkat (opsional)"/></label>
-   {type==='youtube'?<label>Tautan YouTube<input required type="url" value={youtube} onChange={e=>setYoutube(e.target.value)} placeholder="https://www.youtube.com/watch?v=..."/></label>:<label>File gambar<input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]||null)}/><small>JPG, PNG, atau WebP · maksimal 15 MB.</small></label>}
+   {type==='youtube'?<label>Tautan YouTube<input required type="url" value={youtube} onChange={e=>setYoutube(e.target.value)} placeholder="https://www.youtube.com/watch?v=..."/></label>:<label>File gambar<input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]||null)}/><small>JPG, PNG, atau WebP · maksimal 20 MB. Otomatis dikompres menjadi WebP di bawah 1 MB sebelum upload.</small></label>}
    <label className="media-publish-check"><input type="checkbox" checked={published} onChange={e=>setPublished(e.target.checked)}/> Tampilkan di beranda</label>
    <button className="primary" disabled={busy}>{busy?'Menyimpan…':'Tambahkan ke galeri'}</button>
    {message&&<p className="community-message" role="status">{message}</p>}

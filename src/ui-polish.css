@@ -468,3 +468,56 @@ button:disabled{cursor:not-allowed;opacity:.58}
   .ig-bottom-nav button span{font-size:9px}
   .ig-bottom-nav button svg{width:19px;height:19px}
 }
+
+
+/* Community hero color correction: high contrast, calm KOMSI palette. */
+.community-hub .community-hero{
+  background:linear-gradient(135deg,#fffdfc 0%,#fbf6f3 62%,#f5e9e7 100%) !important;
+  border:1px solid #eadbd7 !important;
+  box-shadow:0 12px 34px rgba(65,38,39,.06) !important;
+}
+.community-hub .community-hero:before{
+  content:"";position:absolute;inset:0 auto 0 0;width:5px;
+  background:#873746;border-radius:20px 0 0 20px;pointer-events:none
+}
+.community-hub .community-hero:after{
+  width:250px;height:250px;right:-125px;bottom:-170px;
+  border:1px solid rgba(135,55,70,.12);
+  box-shadow:0 0 0 28px rgba(135,55,70,.025),0 0 0 56px rgba(135,55,70,.018)
+}
+.community-hub .community-hero-copy .eyebrow{color:#93656a !important}
+.community-hub .community-hero-copy h1,
+.community-hub .community-hero-copy h1 i{
+  color:#30272a !important;text-shadow:none !important
+}
+.community-hub .community-hero-copy h1 i{color:#873746 !important}
+.community-hub .community-hero-copy>p{color:#756b6c !important}
+.community-hub .community-live{
+  background:#fff !important;border-color:#eadbd7 !important;color:#75404a !important;
+  box-shadow:0 2px 8px rgba(65,38,39,.035)
+}
+.community-hub .community-overview>div{
+  background:#fff !important;border:1px solid #eadfdd !important;
+  box-shadow:0 3px 12px rgba(65,38,39,.035) !important
+}
+.community-hub .community-overview b{color:#873746 !important}
+.community-hub .community-overview span{color:#796e70 !important}
+.community-hub .community-upload-invite{
+  background:linear-gradient(115deg,#fff 0%,#fbf7f4 100%) !important;
+  border-color:#e9ddda !important;box-shadow:0 5px 20px rgba(65,38,39,.035)
+}
+.community-hub .community-upload-invite .eyebrow{color:#93656a !important}
+.community-hub .community-upload-invite h3{color:#30272a !important}
+.community-hub .community-upload-invite p{color:#756b6c !important}
+.community-hub .community-upload-invite button{
+  background:#873746 !important;color:#fff !important;
+  box-shadow:0 4px 10px rgba(135,55,70,.14)
+}
+@media(max-width:700px){
+ .community-hub .community-hero{grid-template-columns:minmax(0,1fr);gap:22px;padding:25px 20px;margin-bottom:22px;border-radius:18px}
+ .community-hub .community-hero-copy h1{font-size:clamp(32px,8vw,43px);line-height:1.12}
+ .community-hub .community-live{max-width:100%;white-space:normal;line-height:1.5}
+ .community-hub .community-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .community-hub .community-overview>div{min-height:82px;padding:13px 14px}
+ .community-hub .community-overview b{font-size:24px}
+}

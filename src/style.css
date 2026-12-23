@@ -1409,3 +1409,20 @@ header .brand small{
   }
   .media-detail-credit{gap:10px}
 }
+
+
+/* Super Admin: create additional administrator accounts */
+.admin-account-panel{max-width:900px}
+.admin-account-notice{display:flex;align-items:flex-start;gap:12px;margin:22px 0;padding:15px 17px;border:1px solid #ead8da;border-radius:12px;background:#fbf3f3;color:#842f3c}
+.admin-account-notice>svg{flex:0 0 auto;margin-top:2px}
+.admin-account-notice>span{display:grid;gap:4px;color:#786765;font-size:11px;line-height:1.7}
+.admin-account-notice b{color:#642b35;font-size:12px}
+.admin-account-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:20px;border:1px solid #eee5e1;border-radius:14px;background:#fcfaf9}
+.admin-account-form>label{display:grid;gap:8px;min-width:0;color:#514441;font-size:11px;font-weight:750}
+.admin-account-form>label:nth-child(3){grid-column:1/-1}
+.admin-account-form input{width:100%;min-width:0;padding:12px 13px;border:1px solid #e5dcd7;border-radius:9px;background:#fff;color:#382d2b;font-size:12px;outline:none}
+.admin-account-form input:focus{border-color:#b77b85;box-shadow:0 0 0 3px #8c293812}
+.admin-account-form label small{color:#8c7e77;font-size:10px;font-weight:400;line-height:1.65}
+.admin-account-form>.primary{grid-column:1/-1;justify-content:center;min-height:44px;margin:0;border-radius:9px}
+.admin-account-form>.primary:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:560px){.admin-account-form{grid-template-columns:1fr;padding:15px}.admin-account-form>label:nth-child(3),.admin-account-form>.primary{grid-column:1}.admin-account-notice{padding:12px}}

@@ -148,44 +148,13 @@ function App(){
     if(error||!data?.signedUrl){popup.close();setNotice('Dokumen tidak dapat dibuka: '+(error?.message||'Tautan dokumen tidak tersedia.'));return;}
     popup.location.replace(data.signedUrl);
   }
-  const openOriginalFromEmbed=(control)=>{
-    const baseUrl=new URL(window.location.href);
-    baseUrl.search='';
-    baseUrl.hash='';
-    let destination=null;
-    if(control?.matches('a[href]')){
-      const href=control.getAttribute('href');
-      if(href&&href!=='#'&&!/^javascript:/i.test(href)){
-        destination=new URL(href,baseUrl);
-        destination.searchParams.delete('embed');
-        destination.searchParams.delete('id');
-      }
-    }
-    if(!destination){
-      destination=new URL(baseUrl);
-      const label=(control?.getAttribute('aria-label')||control?.innerText||control?.textContent||'').trim().toLocaleLowerCase('id');
-      // Script cards in the homepage embed must open their matching original detail page.
-      const scriptCard=control?.closest('[data-embed-script-id]');
-      const scriptId=scriptCard?.getAttribute('data-embed-script-id');
-      if(scriptId&&/lihat naskah|detail|baca naskah/.test(label)) destination.hash='naskah/'+encodeURIComponent(scriptId);
-      // All homepage archive/catalog CTAs must open the real catalog route.
-      else if(/buka katalog|jelajah(i)? arsip|semua naskah|lihat semua|katalog|arsip|koleksi/.test(label)) destination.hash='katalog';
-      else if(/komunitas/.test(label)) destination.hash='komunitas';
-      else if(/tentang/.test(label)) destination.hash='tentang';
-      else if(/profil|akun/.test(label)) destination.hash='profil';
-      else if(/beranda|home|logo/.test(label)) destination.hash='';
-    }
-    // Open the original page in a separate tab without navigating the embed frame.
-    // Do not redirect the current frame when a popup is blocked or window.open returns null.
-    const opened=window.open(destination.toString(),'_blank');
-    if(opened) opened.opener=null;
-  };
+  // Embedded views are read-only previews: clicks must never navigate away,
+  // open another tab, or trigger the original site's page actions.
   const handleEmbedClickCapture=e=>{
-    const control=e.target.closest('button,a,[role="button"],input[type="submit"],[data-embed-link]');
+    const control=e.target.closest('a,button,[role="button"],input[type="submit"],[data-embed-link]');
     if(!control)return;
     e.preventDefault();
     e.stopPropagation();
-    openOriginalFromEmbed(control);
   };
   const embedMode=new URLSearchParams(window.location.search).has('embed');
   const embedParam=new URLSearchParams(window.location.search).get('embed');

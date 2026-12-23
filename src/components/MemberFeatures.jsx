@@ -122,7 +122,7 @@ export function MemberProfile({session,onLogin}){
 }
 
 export function MemberHub({session,onLogin,onOpenScript,onResubmit,initialProfileId,initialTab,profileOnly=false,uploadPanel=null}){
-  const [tab,setTab]=useState(initialTab||'feed'),[profiles,setProfiles]=useState([]),[scripts,setScripts]=useState([]),[favorites,setFavorites]=useState([]),[following,setFollowing]=useState([]),[followers,setFollowers]=useState([]),[popularity,setPopularity]=useState({}),[search,setSearch]=useState(''),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[lastOpenedProfileId,setLastOpenedProfileId]=useState(null);
+  const [tab,setTab]=useState(initialTab||'feed'),[refreshCounter,setRefreshCounter]=useState(0),[profiles,setProfiles]=useState([]),[scripts,setScripts]=useState([]),[favorites,setFavorites]=useState([]),[following,setFollowing]=useState([]),[followers,setFollowers]=useState([]),[popularity,setPopularity]=useState({}),[search,setSearch]=useState(''),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[lastOpenedProfileId,setLastOpenedProfileId]=useState(null);
   const uid=session?.user?.id;
   async function load(){
     if(!supabase)return;
@@ -149,7 +149,7 @@ export function MemberHub({session,onLogin,onOpenScript,onResubmit,initialProfil
       setFavorites((works.data||[]).filter(x=>ids.includes(x.id)));
     }else{setFollowing([]);setFollowers([]);setFavorites([]);}
   }
-  useEffect(()=>{load();},[uid]);
+  useEffect(()=>{load();},[uid,refreshCounter]);
   const visiblePeople=useMemo(()=>profiles.filter(p=>p.id!==uid&&(p.display_name||'').toLowerCase().includes(search.toLowerCase())),[profiles,search,uid]);
   const visibleScripts=useMemo(()=>{
     let list=scripts.filter(s=>s.is_published);
@@ -191,7 +191,7 @@ export function MemberHub({session,onLogin,onOpenScript,onResubmit,initialProfil
           <div><b>{favorites.length}</b><span>Disimpan</span></div>
         </div>
       </section>
-      {session?.user?uploadPanel:<section className="community-upload-invite"><div><small className="eyebrow">PUNYA KARYA?</small><h3>Bagikan naskahmu ke komunitas.</h3><p>Masuk atau buat akun untuk menerbitkan naskah dan membangun portofolio penulis.</p></div><button type="button" onClick={onLogin}>Masuk / Daftar</button></section>}
+      {session?.user?(typeof uploadPanel==='function'?uploadPanel(()=>setRefreshCounter(v=>v+1)):uploadPanel):<section className="community-upload-invite"><div><small className="eyebrow">PUNYA KARYA?</small><h3>Bagikan naskahmu ke komunitas.</h3><p>Masuk atau buat akun untuk menerbitkan naskah dan membangun portofolio penulis.</p></div><button type="button" onClick={onLogin}>Masuk / Daftar</button></section>}
       <div className="community-section-heading"><div><small className="eyebrow">JELAJAHI KOMUNITAS</small><h2>Temukan ruangmu</h2></div><p>Ikuti aktivitas dan karya para anggota.</p></div>
     </>}
     {!profileOnly&&<div className="member-tabs">{[['feed','Untuk Anda'],['following','Mengikuti'],['explore','Terpopuler'],['saved','Naskah Tersimpan'],['people','Anggota']].map(([key,label])=><button key={key} className={tab===key?'active':''} onClick={()=>setTab(key)}>{label}</button>)}</div>}

@@ -94,7 +94,7 @@ function App(){
     const next=!x.is_published;let promotedPath=null;
     try{
       let documentPath=x.document_path||null;
-      if(next&&documentPath?.startsWith('community-submissions/')){
+      if(next&&documentPath?.startsWith('pending-submissions/')){
         const {data:signed,error:signedError}=await supabase.storage.from('theatre-submissions').createSignedUrl(documentPath,120);
         if(signedError||!signed?.signedUrl)throw signedError||new Error('PDF kiriman privat tidak dapat diakses.');
         const response=await fetch(signed.signedUrl);
@@ -123,8 +123,8 @@ function App(){
     if(!confirm('Hapus naskah “'+x.title+'”?'))return;
     const {error}=await supabase.from('theatre_scripts').delete().eq('id',x.id);
     if(error){setNotice(error.message);return;}
-    const privatePaths=x.document_path?.startsWith('community-submissions/')?[x.document_path]:[];
-    const publicPaths=[x.cover_path,x.document_path&&!x.document_path.startsWith('community-submissions/')?x.document_path:null].filter(Boolean);
+    const privatePaths=x.document_path?.startsWith('pending-submissions/')?[x.document_path]:[];
+    const publicPaths=[x.cover_path,x.document_path&&!x.document_path.startsWith('pending-submissions/')?x.document_path:null].filter(Boolean);
     if(privatePaths.length)await supabase.storage.from('theatre-submissions').remove(privatePaths);
     if(publicPaths.length)await supabase.storage.from('theatre-archive').remove(publicPaths);
     await load();setNotice('Arsip berhasil dihapus.');
@@ -136,7 +136,7 @@ function App(){
     const popup=window.open('about:blank','_blank');
     if(!popup){setNotice('Browser memblokir jendela dokumen. Izinkan pop-up untuk website KOMSI lalu coba lagi.');return;}
     popup.opener=null;popup.document.title='Membuka dokumen KOMSI…';popup.document.body.innerHTML='<p style="font-family:sans-serif;padding:24px">Menyiapkan dokumen naskah…</p>';
-    const bucket=path.startsWith('community-submissions/')?'theatre-submissions':'theatre-archive';
+    const bucket=path.startsWith('pending-submissions/')?'theatre-submissions':'theatre-archive';
     const {data,error}=await supabase.storage.from(bucket).createSignedUrl(path,3600);
     if(error||!data?.signedUrl){popup.close();setNotice('Dokumen tidak dapat dibuka: '+(error?.message||'Tautan dokumen tidak tersedia.'));return;}
     popup.location.replace(data.signedUrl);

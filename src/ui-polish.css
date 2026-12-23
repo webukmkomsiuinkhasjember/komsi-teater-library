@@ -799,3 +799,76 @@ input::placeholder,textarea::placeholder{color:#9b9095}
  .script-card,.member-card,.community-card,.admin-card,.admin-stat-card,.profile-card,
  button,.btn,.button{transition:none!important}
 }
+
+
+/* Performance mode: preserve the glass look without expensive full-page blur. */
+html{scroll-behavior:auto}
+body{
+ background:
+  radial-gradient(ellipse at 12% 5%,rgba(255,255,255,.82),transparent 34%),
+  radial-gradient(ellipse at 88% 18%,rgba(183,132,145,.16),transparent 32%),
+  linear-gradient(145deg,#f0eaef 0%,#f8f4f6 52%,#eee8ed 100%)!important;
+ background-attachment:scroll!important
+}
+/* Do not blur every content card: translucent fill + bright edge keeps the glass aesthetic. */
+.card,.panel,.surface,.script-card,.member-card,.community-card,
+.community-hero,.community-upload-invite,.community-overview>div,
+.admin-portal,.admin-stat-card,.admin-panel,.admin-card,
+.notification-panel,.notification-dropdown,.profile-card,
+.member-profile-card,.script-detail-card,.comment-section,.comments-card,
+.admin-list>div,.comment-bubble,.ig-comment-bubble{
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,255,255,.70))!important;
+ box-shadow:0 8px 24px rgba(57,31,46,.055),inset 0 1px 0 rgba(255,255,255,.96)!important
+}
+/* Keep subtle glass blur only on the two persistent chrome surfaces. */
+header,.site-header,.app-header,.topbar,.main-header,
+.ig-bottom-nav,.bottom-nav,.mobile-bottom-nav{
+ -webkit-backdrop-filter:blur(9px) saturate(125%)!important;
+ backdrop-filter:blur(9px) saturate(125%)!important;
+ background:rgba(255,255,255,.88)!important;
+ box-shadow:0 6px 20px rgba(57,31,46,.065),inset 0 1px 0 #fff!important
+}
+.admin-workspace-nav,.member-tabs{
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ background:rgba(255,255,255,.82)!important
+}
+input,select,textarea{
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ background:rgba(255,255,255,.94)!important;
+ box-shadow:inset 0 1px 2px rgba(57,31,46,.025)!important
+}
+/* Remove costly hover movement and broad transitions; retain quick button feedback. */
+.script-card,.member-card,.community-card,.admin-card,.admin-stat-card,
+.community-overview>div,.notification-panel,.profile-card{
+ transition:box-shadow .14s ease,border-color .14s ease!important
+}
+.script-card:hover,.member-card:hover,.community-card:hover,.admin-card:hover,
+.admin-stat-card:hover,.community-overview>div:hover,.profile-card:hover{
+ transform:none!important;
+ box-shadow:0 10px 26px rgba(57,31,46,.075),inset 0 1px 0 #fff!important
+}
+button,.btn,.button{transition:background-color .14s ease,border-color .14s ease!important}
+@media(max-width:760px){
+ body{background-attachment:scroll!important}
+ header,.site-header,.app-header,.topbar,.main-header,
+ .ig-bottom-nav,.bottom-nav,.mobile-bottom-nav{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  background:rgba(255,255,255,.96)!important
+ }
+ .card,.panel,.surface,.script-card,.member-card,.community-card,
+ .community-hero,.community-upload-invite,.admin-portal,.admin-panel,.admin-card,
+ .notification-panel,.notification-dropdown,.profile-card,.script-detail-card,
+ .comment-section,.comments-card{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  background:rgba(255,255,255,.91)!important
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}

@@ -6,11 +6,15 @@ import { ImagePlus, Video, Trash2, ExternalLink, Images } from 'lucide-react';
 const BUCKET='theatre-archive';
 function youtubeId(value){
   try{
-    const u=new URL(value);
-    if(u.hostname.includes('youtu.be'))return u.pathname.split('/').filter(Boolean)[0]||'';
-    if(u.hostname.includes('youtube.com'))return u.searchParams.get('v')||u.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/)?.[1]||'';
-  }catch{}
-  return '';
+    const u=new URL(value.trim());
+    const host=u.hostname.toLowerCase().replace(/^www\./,'').replace(/^m\./,'');
+    let id='';
+    if(host==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';
+    else if(host==='youtube.com'||host==='youtube-nocookie.com'){
+      id=u.searchParams.get('v')||u.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/)?.[1]||'';
+    }
+    return /^[a-zA-Z0-9_-]{11}$/.test(id)?id:'';
+  }catch{return '';}
 }
 function mediaUrl(path){return path?supabase?.storage.from(BUCKET).getPublicUrl(path).data.publicUrl:null;}
 
@@ -43,7 +47,7 @@ export function MediaShowcase({isAdmin=false,session}){
    }
    const {error}=await supabase.from('theatre_media').insert({title:title.trim(),description:description.trim(),media_type:type,media_path:path,youtube_url:type==='youtube'?youtube.trim():null,is_published:published,created_by:session.user.id});
    if(error){if(path)await supabase.storage.from(BUCKET).remove([path]);throw error;}
-   setTitle('');setDescription('');setYoutube('');setFile(null);await load();setMessage(optimizedImage?'Media berhasil ditambahkan. Gambar otomatis dikompres menjadi '+(optimizedImage.size/1024).toFixed(0)+' KB.':'Video berhasil ditambahkan ke galeri.');
+   setTitle('');setDescription('');setYoutube('');setFile(null);await load();setMessage(optimizedImage?'Media berhasil ditambahkan. Gambar otomatis dikompres menjadi '+(optimizedImage.size/1024).toFixed(0)+' KB.':'Video YouTube berhasil disematkan ke galeri dan siap ditampilkan.');
   }catch(err){setMessage('Gagal menyimpan media: '+err.message);}
   finally{setBusy(false);}
  }
@@ -57,10 +61,10 @@ export function MediaShowcase({isAdmin=false,session}){
  return <section className="media-showcase">
   <div className="media-showcase-head"><div><small className="eyebrow">DOKUMENTASI & KARYA</small><h2>Galeri <i>Panggung.</i></h2><p>Foto, poster, dan rekaman perjalanan teater KOMSI.</p></div><span><Images size={22}/></span></div>
   {isAdmin&&<form className="media-admin-form" onSubmit={save}>
-   <h3>Tambah media galeri</h3>
-   <div className="media-form-grid"><label>Jenis media<select value={type} onChange={e=>setType(e.target.value)}><option value="photo">Foto dokumentasi</option><option value="poster">Poster kegiatan</option><option value="youtube">Video YouTube</option></select></label><label>Judul<input required maxLength="160" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Judul media"/></label></div>
+   <h3>Tambah dokumentasi galeri</h3><p>Unggah foto atau poster, atau sematkan video YouTube agar dapat diputar langsung di halaman beranda.</p>
+   <div className="media-form-grid"><label>Jenis media<select value={type} onChange={e=>setType(e.target.value)}><option value="photo">Foto dokumentasi</option><option value="poster">Poster kegiatan</option><option value="youtube">Dokumentasi video YouTube</option></select></label><label>Judul<input required maxLength="160" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Judul media"/></label></div>
    <label>Keterangan<textarea rows="2" maxLength="1200" value={description} onChange={e=>setDescription(e.target.value)} placeholder="Keterangan singkat (opsional)"/></label>
-   {type==='youtube'?<label>Tautan YouTube<input required type="url" value={youtube} onChange={e=>setYoutube(e.target.value)} placeholder="https://www.youtube.com/watch?v=..."/></label>:<label>File gambar<input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]||null)}/><small>JPG, PNG, atau WebP · maksimal 20 MB. Otomatis dikompres menjadi WebP di bawah 1 MB sebelum upload.</small></label>}
+   {type==='youtube'?<label>Tautan YouTube<input required type="url" value={youtube} onChange={e=>setYoutube(e.target.value)} placeholder="Tempel tautan YouTube (watch, youtu.be, Shorts, atau Live)"/></label>:<label>File gambar<input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]||null)}/><small>JPG, PNG, atau WebP · maksimal 20 MB. Otomatis dikompres menjadi WebP di bawah 1 MB sebelum upload.</small></label>}
    <label className="media-publish-check"><input type="checkbox" checked={published} onChange={e=>setPublished(e.target.checked)}/> Tampilkan di beranda</label>
    <button className="primary" disabled={busy}>{busy?'Menyimpan…':'Tambahkan ke galeri'}</button>
    {message&&<p className="community-message" role="status">{message}</p>}

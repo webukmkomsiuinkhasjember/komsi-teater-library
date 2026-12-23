@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { compressImageUnder1MB } from '../lib/imageCompression';
-import { ImagePlus, Video, Trash2, ExternalLink, Images, Pencil, X } from 'lucide-react';
+import { ImagePlus, Video, Trash2, ExternalLink, Images, Pencil, X, ArrowLeft, CalendarDays, PlayCircle } from 'lucide-react';
 
 const BUCKET='theatre-archive';
 function youtubeId(value){
@@ -89,16 +89,21 @@ export function MediaShowcase({isAdmin=false,session}){
   await load();setMessage('Media dihapus.');
  }
  const selected=items.find(x=>x.id===detailId);
- if(detailId&&loading)return <main className="media-detail-page"><button type="button" className="media-back" onClick={closeDetail}>← Kembali ke galeri</button><div className="media-empty" role="status"><span className="media-loading-spinner" aria-hidden="true"/><p>Memuat dokumentasi…</p></div></main>;
+ if(detailId&&loading)return <main className="media-detail-page"><div className="media-detail-shell"><button type="button" className="media-back" onClick={closeDetail}><ArrowLeft size={15}/> Kembali ke galeri</button><div className="media-empty" role="status"><span className="media-loading-spinner" aria-hidden="true"/><p>Memuat dokumentasi…</p></div></div></main>;
  if(detailId&&selected)return <main className="media-detail-page">
-  <div className="media-detail-top"><button type="button" className="media-back" onClick={closeDetail}>← Kembali ke galeri</button><small className="eyebrow">DOKUMENTASI KOMSI TEATER</small></div>
-  <article className="media-detail-card">
-   <div className="media-detail-visual">{selected.media_type==='youtube'?<div className="media-video media-detail-video"><iframe src={'https://www.youtube-nocookie.com/embed/'+youtubeId(selected.youtube_url)} title={selected.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>:<img src={mediaUrl(selected.media_path)} alt={selected.title}/>}</div>
-   <div className="media-detail-copy"><small>{selected.media_type==='youtube'?'VIDEO YOUTUBE':selected.media_type==='poster'?'POSTER KEGIATAN':'FOTO DOKUMENTASI'} · {new Date(selected.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</small><h1>{selected.title}</h1>{selected.description&&<p>{selected.description}</p>}
-    {selected.media_type==='youtube'&&<a className="media-original-link" href={selected.youtube_url} target="_blank" rel="noreferrer">Tonton di YouTube ↗</a>}
-    {isAdmin&&<div className="media-admin-actions"><button type="button" className="media-edit" onClick={()=>beginEdit(selected)}><Pencil size={14}/> Edit dokumentasi</button><button type="button" className="media-delete" onClick={()=>remove(selected)}><Trash2 size={14}/> Hapus dokumentasi</button></div>}
-   </div>
-  </article>
+  <div className="media-detail-shell">
+   <div className="media-detail-top"><button type="button" className="media-back" onClick={closeDetail}><ArrowLeft size={15}/> Galeri dokumentasi</button><div className="media-detail-breadcrumb">KOMSI TEATER <span>/</span> ARSIP DOKUMENTASI</div></div>
+   <article className="media-detail-card">
+    <div className="media-detail-visual">{selected.media_type==='youtube'?<div className="media-video media-detail-video"><iframe src={'https://www.youtube-nocookie.com/embed/'+youtubeId(selected.youtube_url)} title={selected.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>:<img src={mediaUrl(selected.media_path)} alt={selected.title}/>}</div>
+    <div className="media-detail-copy">
+     <div className="media-detail-meta"><span className="media-detail-type">{selected.media_type==='youtube'?<PlayCircle size={13}/>:<Images size={13}/>} {selected.media_type==='youtube'?'VIDEO YOUTUBE':selected.media_type==='poster'?'POSTER KEGIATAN':'FOTO DOKUMENTASI'}</span><span className="media-detail-date"><CalendarDays size={13}/> {new Date(selected.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</span></div>
+     <h1>{selected.title}</h1>
+     {selected.description?<p className="media-detail-description">{selected.description}</p>:<p className="media-detail-description media-detail-no-description">Belum ada keterangan untuk dokumentasi ini.</p>}
+     {selected.media_type==='youtube'&&<a className="media-original-link" href={selected.youtube_url} target="_blank" rel="noreferrer"><PlayCircle size={15}/> Tonton langsung di YouTube <ExternalLink size={13}/></a>}
+     <div className="media-detail-credit"><span className="media-detail-mark">K</span><span><b>UKM KOMUNITAS SENI</b><small>UIN KHAS JEMBER · KOMSI TEATER LIBRARY</small></span></div>
+     {isAdmin&&<div className="media-admin-actions"><button type="button" className="media-edit" onClick={()=>beginEdit(selected)}><Pencil size={14}/> Edit dokumentasi</button><button type="button" className="media-delete" onClick={()=>remove(selected)}><Trash2 size={14}/> Hapus dokumentasi</button></div>}
+    </div>
+   </article>
    {isAdmin&&editing&&<form className="media-edit-form" onSubmit={updateMedia}>
     <div className="media-edit-heading"><div><small className="eyebrow">PENGELOLAAN GALERI</small><h3>Edit dokumentasi</h3></div><button type="button" className="media-edit-close" onClick={()=>setEditing(false)} aria-label="Tutup editor"><X size={17}/></button></div>
     <label>Jenis media<select value={editType} onChange={e=>setEditType(e.target.value)}><option value="photo">Foto dokumentasi</option><option value="poster">Poster kegiatan</option><option value="youtube">Dokumentasi video YouTube</option></select></label>
@@ -109,7 +114,8 @@ export function MediaShowcase({isAdmin=false,session}){
     <div className="media-edit-actions"><button className="primary" disabled={busy}>{busy?"Menyimpan…":"Simpan perubahan"}</button><button type="button" className="media-edit-cancel" disabled={busy} onClick={()=>setEditing(false)}>Batal</button></div>
     {message&&<p className="community-message" role="status">{message}</p>}
    </form>}
-  <div className="media-detail-footer">KOMSI TEATER LIBRARY · UKM KOMUNITAS SENI UIN KHAS JEMBER</div>
+   <div className="media-detail-footer">ARSIP KARYA & PERJALANAN SENI · UKM KOMSI UIN KHAS JEMBER</div>
+  </div>
  </main>;
  if(detailId&&!selected)return <main className="media-detail-page"><button type="button" className="media-back" onClick={closeDetail}>← Kembali ke galeri</button><div className="media-empty"><Images size={28}/><p>Dokumentasi tidak ditemukan atau belum dipublikasikan.</p></div></main>;
  return <section className="media-showcase">

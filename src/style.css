@@ -225,21 +225,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:620px){.admin-member-grid{grid-template-columns:1fr}.admin-members-head{align-items:stretch;flex-direction:column}.admin-members-head label{width:100%}}
 
 /* Admin submission review queue */
-.submission-review-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px}
-.submission-review-head h2{margin:0 0 6px}
-.submission-review-head p{margin:0;color:#897a72;font-size:11px;line-height:1.6}
-.submission-review-head>span{flex:0 0 auto;padding:7px 10px;background:#f2e8e3;color:#842e39;font-size:10px;font-weight:700}
-.submission-review-list{display:grid;gap:10px}
-.submission-review-card{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:16px;background:#fff;border:1px solid #e8ddd5}
-.submission-review-info{display:grid;gap:5px;min-width:0}
-.submission-review-info>b{font:700 14px Manrope;color:#463633;overflow-wrap:anywhere}
-.submission-review-info>small{font-size:10px;color:#897a72;overflow-wrap:anywhere}
-.submission-review-info>p{margin:6px 0 0;color:#71635c;font-size:11px;line-height:1.7;white-space:pre-wrap}
-.submission-review-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;flex:0 0 auto}
-.submission-review-actions button{padding:9px 11px;border:1px solid #d8c9c3;background:#fff;color:#842e39;font-size:10px}
-.submission-review-actions .review-approve{background:#7c2934;border-color:#7c2934;color:#fff}
-.submission-review-actions .review-reject{color:#8b3838;border-color:#e4caca}
-@media(max-width:640px){.submission-review-card{flex-direction:column}.submission-review-actions{justify-content:flex-start;width:100%}.submission-review-actions button{flex:1 1 auto}.submission-review-head{align-items:flex-start}}
 
 /* Instagram-inspired social library UX */
 :root{font-family:Inter,'DM Sans',sans-serif;color:#262626;background:#fafafa}
@@ -434,7 +419,6 @@ footer span,footer small{color:#8a817d}
 .admin-quick-grid button small{font-size:10px}
 .admin-portal .category-admin{padding:24px;border:1px solid #ece7e3;border-radius:16px;box-shadow:0 5px 22px #24140f07}
 .admin-section-title{margin-bottom:19px}
-.admin-section-title h2,.admin-members-head h2,.submission-review-head h2{font-size:20px;letter-spacing:-.025em}
 .admin-section-title p{font-size:11px}
 .admin-recent{padding:23px!important}
 .admin-recent-row{padding:15px 2px}
@@ -449,12 +433,9 @@ footer span,footer small{color:#8a817d}
 .admin-portal .admin-list>div>span small{font-size:10px;line-height:1.55;color:#81736d;overflow-wrap:anywhere}
 .admin-portal .admin-list button{min-height:36px;padding:8px 11px;border:1px solid #e9dfda;border-radius:8px;background:#fff;color:#762c39;font-size:10px;font-weight:700;white-space:nowrap}
 .admin-portal .admin-list button:hover{background:#f8efed;border-color:#d8b7b5}
-.admin-portal .admin-list button.primary,.admin-portal .admin-list button.review-approve{background:#842b38;color:#fff;border-color:#842b38}
 .admin-member-card{min-height:112px;border-radius:13px;box-shadow:0 3px 13px #24140f05;transition:transform .18s,border-color .18s}
 .admin-member-card:hover{transform:translateY(-2px);border-color:#dec4c0}
 .admin-member-card b{font-size:13px}
-.submission-review-card{border-radius:13px;box-shadow:0 3px 14px #24140f05}
-.submission-review-actions button{border-radius:8px;min-height:37px;font-weight:700}
 .admin-category-list span{border-radius:9px;padding:9px 12px}
 .admin-portal .empty,.admin-portal>section>p{color:#82746e}
 @media(min-width:1000px){

@@ -144,6 +144,7 @@ function App(){
   }
   async function uploadBrandLogo(e){
     e.preventDefault();
+    const formElement=e.currentTarget;
     if(!superAdmin||!session?.user||!brandLogoFile||brandLogoBusy)return;
     if(!brandLogoFile.type?.startsWith('image/')){setNotice('Pilih file gambar logo yang valid.');return;}
     setBrandLogoBusy(true);
@@ -155,7 +156,7 @@ function App(){
       setBrandLogoUrl(publicUrl+'?v='+Date.now());
       setBrandLogoAvailable(true);
       setBrandLogoFile(null);
-      e.currentTarget.reset();
+      formElement.reset();
       setNotice('Logo KOMSI berhasil diperbarui dan otomatis digunakan pada header serta identitas dokumentasi.');
     }catch(error){setNotice('Gagal mengunggah logo KOMSI: '+(error?.message||'Terjadi kesalahan.'));}
     finally{setBrandLogoBusy(false);}

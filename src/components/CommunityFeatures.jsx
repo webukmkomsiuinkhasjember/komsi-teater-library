@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { UploadCloud, MessageCircle, Send, Clock3, CheckCircle2 } from 'lucide-react';
 
-const BUCKET = 'theatre-submissions';
+const BUCKET = 'theatre-archive';
 const cleanSlug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100);
 
 export function PublicSubmission({session,onLogin,initialSubmission,onResubmitted}){
@@ -17,20 +17,20 @@ export function PublicSubmission({session,onLogin,initialSubmission,onResubmitte
     if(title.trim().length<3){setMessage('Judul naskah wajib diisi minimal 3 karakter.');return;}
     setBusy(true);setMessage('');
     const id=crypto.randomUUID();
-    const path='pending-submissions/'+session.user.id+'/'+id+'/'+Date.now()+'.pdf';
+    const path='member-submissions/'+session.user.id+'/'+id+'/'+Date.now()+'.pdf';
     try{
       const up=await supabase.storage.from(BUCKET).upload(path,file,{contentType:'application/pdf',upsert:false});
       if(up.error)throw up.error;
-      const payload={title:title.trim(),slug:cleanSlug(title)+'-'+id.slice(0,8),author:author.trim(),synopsis:synopsis.trim(),script_type:kind,language:'Indonesia',document_path:path,is_published:false,submission_status:'pending',submitter_name:(session.user.user_metadata?.display_name||session.user.email?.split('@')[0]||'Anggota KOMSI').trim(),submitter_email:session.user.email||null,created_by:session.user.id};
+      const payload={title:title.trim(),slug:cleanSlug(title)+'-'+id.slice(0,8),author:author.trim(),synopsis:synopsis.trim(),script_type:kind,language:'Indonesia',document_path:path,is_published:true,submission_status:'approved',submitter_name:(session.user.user_metadata?.display_name||session.user.email?.split('@')[0]||'Anggota KOMSI').trim(),submitter_email:session.user.email||null,created_by:session.user.id};
       const result=await supabase.from('theatre_scripts').insert(payload);
       if(result.error){await supabase.storage.from(BUCKET).remove([path]);throw result.error;}
-      setMessage('Terima kasih! Naskah terkirim dan menunggu pemeriksaan pengelola KOMSI.');
+      setMessage('Berhasil! Naskah langsung diterbitkan dan kini dapat dibaca serta diunduh publik.');
       setTitle('');setAuthor('');setSynopsis('');setFile(null);onResubmitted?.();
     }catch(err){setMessage('Pengiriman gagal: '+err.message);}
     finally{setBusy(false);}
   }
   return <section className="community-submit">
-    <div><small className="eyebrow">KONTRIBUSI ANGGOTA</small><h2>Punya naskah teater?</h2><p>Masuk ke akun anggota untuk membagikan karya atau naskah dan memperkaya arsip bersama. Setiap kiriman diperiksa pengelola sebelum diterbitkan.{session?.user?' Kiriman akan tercatat pada portofolio akunmu.':''}</p><button className="primary" onClick={()=>{if(!session?.user){onLogin?.();return;}setOpen(!open);}}><UploadCloud size={16}/>{!session?.user?'Masuk untuk mengirim naskah':open?'Tutup formulir':'Kirim naskah'}</button></div>
+    <div><small className="eyebrow">KONTRIBUSI ANGGOTA</small><h2>Punya naskah teater?</h2><p>Masuk ke akun anggota untuk membagikan karya atau naskah dan memperkaya arsip bersama. Naskah yang kamu kirim langsung diterbitkan dan dapat diakses publik.{session?.user?' Kiriman akan tercatat pada portofolio akunmu.':''}</p><button className="primary" onClick={()=>{if(!session?.user){onLogin?.();return;}setOpen(!open);}}><UploadCloud size={16}/>{!session?.user?'Masuk untuk mengirim naskah':open?'Tutup formulir':'Kirim naskah'}</button></div>
     {open&&session?.user&&<form className="community-form" onSubmit={submit}>
       <label>Nama akun<input value={session.user.user_metadata?.display_name||session.user.email||'Anggota KOMSI'} readOnly/></label>
       <label>Judul naskah *<input required minLength="3" maxLength="180" value={title} onChange={e=>setTitle(e.target.value)}/></label>
@@ -38,7 +38,7 @@ export function PublicSubmission({session,onLogin,initialSubmission,onResubmitte
       <label>Jenis<select value={kind} onChange={e=>setKind(e.target.value)}><option>Naskah</option><option>Monolog</option><option>Drama</option><option>Adaptasi</option><option>Referensi</option></select></label>
       <label>Sinopsis / keterangan<textarea rows="3" maxLength="3000" value={synopsis} onChange={e=>setSynopsis(e.target.value)}/></label>
       <label>File naskah PDF *<input required type="file" accept="application/pdf,.pdf" onChange={e=>setFile(e.target.files?.[0]||null)}/><small>Maksimal 20 MB. Pastikan kamu memiliki hak untuk membagikan naskah.</small></label>
-      <button className="primary" disabled={busy}><Send size={15}/>{busy?'Mengirim…':'Kirim untuk ditinjau'}</button>
+      <button className="primary" disabled={busy}><Send size={15}/>{busy?'Mengirim…':'Terbitkan naskah'}</button>
       {message&&<p className="community-message" role="status">{message}</p>}
     </form>}
     {message&&!open&&<p className="community-message" role="status">{message}</p>}

@@ -1063,3 +1063,23 @@ header nav button.active:after{content:"";position:absolute;left:0;right:0;botto
   .embed-home .hero-actions .primary,
   .embed-home .hero-actions .embed-original-home-button{padding:0 9px;font-size:10px}
 }
+
+
+/* Dedicated documentation detail pages */
+.media-detail-page{min-height:70vh;background:#f7f2ec;padding:38px max(5vw,20px) 64px}
+.media-detail-top,.media-detail-card,.media-detail-footer{max-width:1040px;margin-left:auto;margin-right:auto}
+.media-detail-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.media-back{border:1px solid #ded2ca;background:#fff;color:#762d38;padding:10px 14px;font-size:12px;font-weight:700}
+.media-detail-card{background:#fff;border:1px solid #e4d9d1;box-shadow:0 16px 45px #30201b0d;overflow:hidden}
+.media-detail-visual{background:#211b1a;display:grid;place-items:center;max-height:680px}
+.media-detail-visual>img{display:block;width:100%;max-height:680px;object-fit:contain}
+.media-detail-video{width:100%}
+.media-detail-copy{padding:clamp(22px,5vw,44px)}
+.media-detail-copy>small{font-size:10px;letter-spacing:.12em;color:#9b6a67}
+.media-detail-copy h1{font:800 clamp(26px,4vw,42px) Manrope;line-height:1.2;color:#38272a;margin:12px 0 16px}
+.media-detail-copy>p{font-size:14px;line-height:1.9;color:#766760;white-space:pre-wrap;margin:0;max-width:760px}
+.media-detail-footer{text-align:center;padding:22px 10px;color:#9b8a80;font-size:9px;letter-spacing:.14em}
+.media-detail-link{display:inline-flex;align-items:center;gap:7px;margin-top:13px;padding:8px 0;border:0;background:transparent;color:#842e39;font-size:11px;font-weight:700}
+.media-original-link{display:inline-flex;margin-top:18px;color:#842e39;font-size:12px;font-weight:700;text-decoration:none}
+.media-image{width:100%;padding:0;border:0;cursor:pointer}
+@media(max-width:560px){.media-detail-page{padding:22px 14px 44px}.media-detail-copy{padding:22px 18px}.media-detail-visual>img{max-height:75vh}.media-detail-top{gap:12px}}

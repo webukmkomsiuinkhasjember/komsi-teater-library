@@ -68,7 +68,6 @@ export function ScriptComments({scriptId,isAdmin=false,session,onLogin}){
   }
   const children=(id)=>comments.filter(c=>c.parent_id===id);
   const roots=comments.filter(c=>!c.parent_id);
-  const replyTarget=comments.find(c=>c.id===replyTo);
   function renderComment(c,depth=0){
     return <article className={'comment '+(depth?'comment-reply':'')} key={c.id} style={depth?{marginLeft:'clamp(10px, '+Math.min(depth*14,42)+'px, 42px)',borderLeft:'2px solid #d9b8b5'}:undefined}>
       <div><b>{c.display_name}</b><small>{new Date(c.created_at).toLocaleDateString('id-ID',{dateStyle:'medium'})}</small></div>

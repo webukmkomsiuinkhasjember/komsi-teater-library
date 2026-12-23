@@ -152,3 +152,63 @@ footer{gap:20px;flex-wrap:wrap}
  .dialog{padding:20px 16px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+/* Focused Instagram-like comment layout refinement */
+.ig-comments{
+  width:100%;max-width:100%;padding:clamp(18px,3vw,28px);
+  background:#fff;border:1px solid #eee7e4;border-radius:18px;
+  box-shadow:0 8px 28px rgba(48,31,34,.045);
+}
+.ig-comments .comments-heading{display:flex;align-items:center;gap:10px;padding-bottom:15px;border-bottom:1px solid #f1ebE8}
+.ig-comments .comments-heading h2{margin:0;font-size:clamp(18px,2vw,22px);letter-spacing:-.02em}
+.ig-main-composer{display:flex;align-items:center;gap:11px;padding:16px 0;border-bottom:1px solid #f0eae7}
+.ig-main-composer textarea{min-height:42px;max-height:120px;line-height:1.5}
+.ig-main-composer>button{min-height:36px;white-space:nowrap}
+.ig-comment-toolbar{padding:15px 0 8px}
+.ig-comment{display:block;width:100%;margin:0;padding:14px 0;border-bottom:1px solid #f3eeec}
+.ig-comment:last-child{border-bottom:0}
+.ig-comment-main{display:grid;grid-template-columns:38px minmax(0,1fr) 26px;align-items:start;gap:10px}
+.ig-comment-main>.ig-comment-avatar{width:38px;height:38px;flex-basis:38px}
+.ig-comment-content{min-width:0;width:100%}
+.ig-comment-bubble{width:fit-content;max-width:100%;padding:10px 13px;border-radius:4px 14px 14px 14px;background:#f6f3f2;font-size:13px;line-height:1.65}
+.ig-comment-bubble>b{display:block;margin:0 0 3px;font-size:12px}
+.ig-comment-text{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.ig-comment-meta{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:7px 3px 2px;font-size:11px}
+.ig-comment-meta button{font-size:11px}
+.ig-like-button{justify-self:center;margin-top:5px;width:28px;height:30px;font-size:23px}
+.ig-like-count{margin:2px 0 0 48px;font-size:10px}
+.ig-comment-reply{margin:11px 0 0!important;padding:0!important;border:0!important}
+.ig-comment-reply .ig-comment-main{grid-template-columns:30px minmax(0,1fr) 24px;gap:8px}
+.ig-comment-reply .ig-comment-avatar{width:30px;height:30px;flex-basis:30px}
+.ig-comment-reply .ig-comment-bubble{font-size:12px;padding:9px 11px}
+.ig-comment-reply .ig-comment-bubble>b{font-size:11px}
+.ig-comment-reply .ig-comment-meta{font-size:10px;gap:12px}
+.ig-comment-reply .ig-comment-meta button{font-size:10px}
+.ig-reply-composer,.ig-edit-box{width:100%;max-width:100%;margin:9px 0 12px;padding:12px;background:#fbf9f8;border:1px solid #eee6e3;border-radius:13px}
+.ig-reply-composer textarea,.ig-edit-box textarea{width:100%;min-height:62px;font-size:12px;line-height:1.5}
+.ig-reply-composer>div,.ig-edit-box>div{justify-content:flex-end;flex-wrap:wrap}
+.ig-comments .comment-login-prompt{padding:16px 0}
+.ig-comments .community-message{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fbf5f4;font-size:12px;overflow-wrap:anywhere}
+.ig-comments .no-comments{padding:30px 12px;text-align:center;color:#918486;font-size:12px}
+@media(max-width:600px){
+ .ig-comments{padding:16px 13px;border-radius:14px}
+ .ig-main-composer{align-items:center;gap:8px;padding:13px 0}
+ .ig-main-composer textarea{min-height:40px;padding:9px 11px;font-size:12px}
+ .ig-main-composer>button{padding:8px 11px;font-size:10px}
+ .ig-comment{padding:12px 0}
+ .ig-comment-main{grid-template-columns:32px minmax(0,1fr) 23px;gap:7px}
+ .ig-comment-main>.ig-comment-avatar{width:32px;height:32px;flex-basis:32px}
+ .ig-comment-bubble{padding:9px 11px;font-size:12px}
+ .ig-comment-bubble>b{font-size:11px}
+ .ig-comment-meta{gap:11px;padding-top:6px;font-size:10px}
+ .ig-comment-meta button{font-size:10px}
+ .ig-like-button{width:23px;font-size:20px}
+ .ig-like-count{margin-left:39px}
+ .ig-comment-reply{margin-top:10px!important}
+ .ig-comment-reply .ig-comment-main{grid-template-columns:27px minmax(0,1fr) 21px;gap:6px}
+ .ig-comment-reply .ig-comment-avatar{width:27px;height:27px;flex-basis:27px}
+ .ig-comment-reply .ig-comment-bubble{font-size:11px}
+ .ig-comment-reply .ig-comment-meta{font-size:9px;gap:9px}
+ .ig-comment-reply .ig-comment-meta button{font-size:9px}
+}

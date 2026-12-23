@@ -178,7 +178,18 @@ footer{gap:20px;flex-wrap:wrap}
 .ig-comment-meta button{font-size:11px}
 .ig-like-button{justify-self:center;margin-top:5px;width:28px;height:30px;font-size:23px}
 .ig-like-count{margin:2px 0 0 48px;font-size:10px}
-.ig-comment-reply{margin:11px 0 0!important;padding:0!important;border:0!important}
+.ig-comment-reply{
+  /* Keep the per-level inline marginLeft from renderComment; never reset it with a margin shorthand. */
+  margin-top:12px!important;margin-bottom:0!important;padding:0!important;border:0!important;
+  width:calc(100% - 2px);
+}
+.ig-comment-content>.ig-comment-reply{position:relative}
+.ig-comment-content>.ig-comment-reply .ig-comment-content{min-width:0}
+.ig-comment-content>.ig-comment-reply>.ig-comment-main{align-items:start}
+.ig-comment-reply .ig-comment-meta{padding-left:2px}
+.ig-comment-reply .ig-comment-bubble{max-width:min(100%,680px)}
+.ig-comment-reply .ig-reply-composer{margin-left:0}
+
 .ig-comment-reply .ig-comment-main{grid-template-columns:30px minmax(0,1fr) 24px;gap:8px}
 .ig-comment-reply .ig-comment-avatar{width:30px;height:30px;flex-basis:30px}
 .ig-comment-reply .ig-comment-bubble{font-size:12px;padding:9px 11px}

@@ -39,6 +39,7 @@ function App(){
   const [form,setForm]=useState(emptyForm),[editing,setEditing]=useState(null),[modal,setModal]=useState(false);
   const [notice,setNotice]=useState(''),[saving,setSaving]=useState(false),[file,setFile]=useState(null),[cover,setCover]=useState(null),[coverPreview,setCoverPreview]=useState(''),[coverInfo,setCoverInfo]=useState('');
   const [catName,setCatName]=useState(''),[catDesc,setCatDesc]=useState(''),[pendingComments,setPendingComments]=useState([]),[adminMembers,setAdminMembers]=useState([]),[memberSearch,setMemberSearch]=useState(''),[stats,setStats]=useState({total:0,published:0,drafts:0,views:0,members:0,likes:0,follows:0,pendingComments:0});
+  const [adminSection,setAdminSection]=useState('overview'),[adminSearch,setAdminSearch]=useState('');
   const role=session?.user?.app_metadata?.role;
   const admin=role==='admin'||role==='super_admin';
   const superAdmin=role==='super_admin';

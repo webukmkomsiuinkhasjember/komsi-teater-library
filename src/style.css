@@ -1174,3 +1174,7 @@ header nav button.active:after{content:"";position:absolute;left:0;right:0;botto
  .media-detail-footer{padding-top:19px;font-size:7px;letter-spacing:.12em}
 }
 @media(prefers-reduced-motion:reduce){.media-back{transition:none}}
+
+
+/* KOMSI wordmark in documentation detail identity */
+.media-detail-mark{width:66px;min-width:66px;height:38px;border-radius:11px;font:900 12px/1 Manrope,sans-serif;letter-spacing:.08em}

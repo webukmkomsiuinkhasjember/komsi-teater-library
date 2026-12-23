@@ -872,3 +872,71 @@ button,.btn,.button{transition:background-color .14s ease,border-color .14s ease
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
+
+
+/* ULTRA-LIGHT MODE: prioritize scroll, taps and rendering on low/mid-range phones. */
+html,body{scroll-behavior:auto!important}
+body{
+ background:#f3eff2!important;
+ background-image:linear-gradient(145deg,#f7f3f5 0%,#eee8ed 100%)!important;
+ background-attachment:scroll!important
+}
+/* Remove costly paint/compositing effects across all interface surfaces. */
+*,*::before,*::after{
+ animation:none!important;
+ transition:none!important;
+ scroll-behavior:auto!important;
+ text-shadow:none!important
+}
+.card,.panel,.surface,.script-card,.member-card,.community-card,
+.community-hero,.community-upload-invite,.community-overview>div,
+.admin-portal,.admin-stat-card,.admin-panel,.admin-card,
+.notification-panel,.notification-dropdown,.modal,.dialog,.profile-card,
+.member-profile-card,.script-detail-card,.comment-section,.comments-card,
+.admin-list>div,.comment-bubble,.ig-comment-bubble,
+header,.site-header,.app-header,.topbar,.main-header,
+.ig-bottom-nav,.bottom-nav,.mobile-bottom-nav,.admin-workspace-nav,.member-tabs,
+input,select,textarea,button,.btn,.button{
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ filter:none!important;
+ box-shadow:none!important;
+ background-image:none!important
+}
+/* Flat translucent surfaces: still visually light, but cheap to paint. */
+.card,.panel,.surface,.script-card,.member-card,.community-card,
+.community-hero,.community-upload-invite,.community-overview>div,
+.admin-portal,.admin-stat-card,.admin-panel,.admin-card,
+.notification-panel,.notification-dropdown,.profile-card,
+.member-profile-card,.script-detail-card,.comment-section,.comments-card,
+.admin-list>div,.comment-bubble,.ig-comment-bubble{
+ background:rgba(255,255,255,.88)!important;
+ border:1px solid rgba(135,55,70,.10)!important;
+}
+header,.site-header,.app-header,.topbar,.main-header,
+.ig-bottom-nav,.bottom-nav,.mobile-bottom-nav{
+ background:rgba(255,255,255,.97)!important;
+ border-color:#eee5e9!important
+}
+.admin-workspace-nav,.member-tabs{background:#f7f3f5!important}
+input,select,textarea{background:#fff!important}
+button,.btn,.button{box-shadow:none!important}
+.script-card:hover,.member-card:hover,.community-card:hover,.admin-card:hover,
+.admin-stat-card:hover,.community-overview>div:hover,.profile-card:hover,
+button:hover,.btn:hover,.button:hover{
+ transform:none!important;box-shadow:none!important
+}
+button:active,.btn:active,.button:active{transform:none!important}
+.card:before,.panel:before,.surface:before,.script-card:before,.member-card:before,
+.community-card:before,.community-hero:before,.community-upload-invite:before,
+.admin-panel:before,.admin-card:before,.notification-panel:before,.notification-dropdown:before,
+.profile-card:before,.member-profile-card:before,.script-detail-card:before,
+.comment-section:before,.comments-card:before{display:none!important}
+img{content-visibility:auto}
+@media(max-width:760px){
+ body{background:#f3eff2!important}
+ .card,.panel,.surface,.script-card,.member-card,.community-card,
+ .community-hero,.community-upload-invite,.admin-panel,.admin-card,
+ .notification-panel,.notification-dropdown,.profile-card,.script-detail-card,
+ .comment-section,.comments-card{background:#fff!important}
+}

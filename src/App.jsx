@@ -3,7 +3,7 @@ import { supabase } from './lib/supabase';
 import { PublicSubmission, ScriptComments } from './components/CommunityFeatures';
 import { MediaShowcase } from './components/MediaShowcase';
 import { ScriptSocial, NotificationCenter, MemberProfile, MemberHub } from './components/MemberFeatures';
-import { BookOpen, Search, LogIn, LogOut, Plus, Pencil, Trash2, X, FileText, Download, ArrowUpRight, Theater, LibraryBig, Menu } from 'lucide-react';
+import { BookOpen, Search, LogIn, LogOut, Plus, Pencil, Trash2, X, FileText, Download, ArrowUpRight, Theater, LibraryBig, Menu, Home, Compass, UserRound } from 'lucide-react';
 
 const emptyForm = { title:'', author:'', category_id:'', synopsis:'', script_type:'Naskah', year:'', language:'Indonesia', is_published:false };
 const nav = [['Beranda','home'],['Katalog Naskah','catalog'],['Komunitas','community'],['Tentang','about']];

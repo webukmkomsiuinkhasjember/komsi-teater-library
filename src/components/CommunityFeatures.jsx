@@ -135,7 +135,7 @@ export function ScriptComments({scriptId,isAdmin=false,session,onLogin}){
   function renderComment(c,depth=0){
     const profile=profiles[c.author_id],name=profile?.display_name||c.display_name||'Anggota KOMSI',mine=!!session?.user&&c.author_id===session.user.id;
     const liked=likedByMe(c.id),likeCount=commentLikes(c.id).length;
-    return <article className={'comment ig-comment '+(depth?'comment-reply':'')} key={c.id} style={depth?{marginLeft:'clamp(10px, '+Math.min(depth*13,39)+'px, 39px)'}:undefined}>
+    return <article className={'comment ig-comment '+(depth?'ig-comment-reply':'')} key={c.id} style={depth?{marginLeft:'clamp(10px, '+Math.min(depth*13,39)+'px, 39px)'}:undefined}>
       <div className="ig-comment-main">
         <span className="ig-comment-avatar">{profile?.avatar_url?<img src={profile.avatar_url} alt={'Foto '+name}/>:name.trim().slice(0,1).toUpperCase()}</span>
         <div className="ig-comment-content">

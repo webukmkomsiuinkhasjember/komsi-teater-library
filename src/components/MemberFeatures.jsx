@@ -126,7 +126,7 @@ export function MemberHub({session,onLogin,onOpenScript,onResubmit,initialProfil
   const uid=session?.user?.id;
   async function load(){
     if(!supabase)return;
-    let worksQuery=supabase.from('theatre_scripts').select('id,title,author,year,script_type,created_at,created_by,is_published,submission_status,document_path,theatre_categories(name)').order('created_at',{ascending:false}).limit(100);
+    let worksQuery=supabase.from('theatre_scripts').select('id,title,author,year,script_type,synopsis,created_at,created_by,is_published,submission_status,document_path,theatre_categories(name)').order('created_at',{ascending:false}).limit(100);
     if(uid)worksQuery=worksQuery.or('is_published.eq.true,created_by.eq.'+uid);else worksQuery=worksQuery.eq('is_published',true);
     const [people,works,likesRows,publishedCount,memberCount]=await Promise.all([
       supabase.from('profiles').select('id,display_name,bio,avatar_url,created_at').order('display_name').limit(100),

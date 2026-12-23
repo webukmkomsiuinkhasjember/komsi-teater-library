@@ -940,3 +940,77 @@ img{content-visibility:auto}
  .notification-panel,.notification-dropdown,.profile-card,.script-detail-card,
  .comment-section,.comments-card{background:#fff!important}
 }
+
+
+/* KOMSI COLOR HARMONY — consistent palette and readable contrast */
+:root{
+ color-scheme:light;
+ --ui-bg:#f6f3f4;--ui-surface:#fff;--ui-soft:#fbf8f9;
+ --ui-ink:#292326;--ui-muted:#71676b;--ui-subtle:#8a8084;
+ --ui-line:#e8dfe3;--ui-line-strong:#d9cbd1;
+ --ui-brand:#873746;--ui-brand-hover:#702b39;--ui-brand-soft:#f4e9ec;
+ --ui-brand-tint:#ead6dc;--ui-success:#216b4b;--ui-warning:#855414;
+ --ui-danger:#a52d3b;--ui-info:#315d83
+}
+html,body,#root{background:var(--ui-bg)!important;color:var(--ui-ink)!important}
+body{background-image:linear-gradient(145deg,#f8f5f6,#f1ecef)!important}
+h1,h2,h3,h4,h5,h6,strong,b,label{color:var(--ui-ink)}
+p,small,.muted,.lead{color:var(--ui-muted)}
+a,.text-link,.member-follow-button{color:var(--ui-brand)}
+a:hover{color:var(--ui-brand-hover)}
+header,.site-header,.app-header,.topbar,.main-header,.ig-bottom-nav,.bottom-nav,.mobile-bottom-nav{
+ color:var(--ui-ink)!important;background:#fff!important;border-color:var(--ui-line)!important
+}
+header nav button,.head-actions>button,.ig-bottom-nav button{color:var(--ui-muted)!important}
+header nav button.active,.ig-bottom-nav button.active{color:var(--ui-brand)!important;background:var(--ui-brand-soft)!important}
+.card,.panel,.surface,.script-card,.member-card,.community-card,.community-hero,
+.community-upload-invite,.community-overview>div,.admin-portal,.admin-stat-card,
+.admin-panel,.admin-card,.notification-panel,.notification-dropdown,.modal,.dialog,
+.profile-card,.member-profile-card,.script-detail-card,.comment-section,.comments-card,
+.ig-comments,.synopsis,.document-card,.comments,.community-submit,.member-section,.category-admin{
+ color:var(--ui-ink)!important;background:var(--ui-surface)!important;border:1px solid var(--ui-line)!important
+}
+.card p,.panel p,.surface p,.script-card p,.member-card p,.community-card p,
+.admin-portal p,.admin-card p,.notification-panel p,.profile-card p{color:var(--ui-muted)}
+hr,.divider,.admin-portal-heading,.comments-heading{border-color:var(--ui-line)!important}
+input,select,textarea{color:var(--ui-ink)!important;background:#fff!important;border:1px solid var(--ui-line-strong)!important}
+input::placeholder,textarea::placeholder{color:var(--ui-subtle)!important;opacity:1}
+input:focus,select:focus,textarea:focus{border-color:var(--ui-brand)!important;outline:3px solid var(--ui-brand-soft)!important;outline-offset:1px}
+button,.btn,.button{color:var(--ui-ink)}
+button.primary,.primary,.btn-primary,.public-follow,.ig-create{
+ color:#fff!important;background:var(--ui-brand)!important;border:1px solid var(--ui-brand)!important
+}
+button.primary:hover,.primary:hover,.btn-primary:hover,.public-follow:hover,.ig-create:hover{
+ color:#fff!important;background:var(--ui-brand-hover)!important
+}
+button:not(.primary):not(.btn-primary):not(.ig-create):not(.public-follow){border-color:var(--ui-line)!important}
+.member-tabs,.admin-workspace-nav{background:var(--ui-soft)!important;border:1px solid var(--ui-line)!important}
+.member-tabs button,.admin-workspace-nav button{color:var(--ui-muted)!important}
+.member-tabs button.active,.admin-workspace-nav button.active{color:var(--ui-brand)!important;background:var(--ui-brand-soft)!important}
+.admin-workspace-nav button i{background:var(--ui-brand)!important;color:#fff!important}
+.admin-role-pill{color:var(--ui-brand)!important;background:var(--ui-brand-soft)!important;border-color:var(--ui-brand-tint)!important}
+.admin-welcome{color:var(--ui-ink)!important;background:var(--ui-soft)!important;border-color:var(--ui-line)!important}
+.admin-welcome p,.admin-welcome h2{color:var(--ui-ink)!important}
+.admin-welcome>div>small{color:var(--ui-brand)!important}
+.ig-comment-bubble,.comment-bubble,.admin-list>div{color:var(--ui-ink)!important;background:#f8f5f6!important;border:1px solid var(--ui-line)!important}
+.ig-comment-bubble>b,.ig-comment-text{color:var(--ui-ink)!important}
+.ig-comment-meta,.ig-comment-meta button,.ig-like-count{color:var(--ui-muted)!important}
+.ig-comment-bubble>.ig-like-button{color:var(--ui-muted)!important}
+.ig-comment-bubble>.ig-like-button.liked{color:#c52f4b!important}
+.community-hub .community-hero{background:#fff!important;border-color:var(--ui-line)!important}
+.community-hub .community-hero-copy h1,.community-hub .community-hero-copy>p{color:var(--ui-ink)!important}
+.community-hub .community-hero-copy h1 i{color:var(--ui-brand)!important}
+.community-hub .community-live{color:var(--ui-brand)!important;background:var(--ui-brand-soft)!important;border-color:var(--ui-brand-tint)!important}
+.community-hub .community-overview>div{background:var(--ui-soft)!important;border-color:var(--ui-line)!important}
+.community-hub .community-overview b{color:var(--ui-brand)!important}
+.community-hub .community-overview span{color:var(--ui-muted)!important}
+.community-hub .community-upload-invite{background:var(--ui-soft)!important;border-color:var(--ui-line)!important}
+.community-hub .community-upload-invite h3{color:var(--ui-ink)!important}
+.community-hub .community-upload-invite p{color:var(--ui-muted)!important}
+.hero{color:#fff!important}
+.hero h1,.hero h2,.hero h3,.hero p,.hero small,.hero .eyebrow{color:#fff!important}
+.hero .primary{color:var(--ui-brand)!important;background:#fff!important;border-color:#fff!important}
+.public-profile-cover{color:#fff!important}
+.public-profile-cover h1,.public-profile-cover h2,.public-profile-cover p{color:#fff!important}
+:focus-visible{outline:3px solid #a75b6b!important;outline-offset:2px}
+::selection{color:#fff;background:var(--ui-brand)}

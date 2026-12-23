@@ -423,3 +423,48 @@ header nav button.active{background:var(--ig-soft);color:var(--ig-brand);font-we
  .submission-review-actions button{flex:1 1 auto}
  .ig-bottom-nav{min-height:62px}
 }
+
+
+/* Final usability pass: touch targets, overflow safety, admin action layout. */
+html,body,#root{min-width:320px;max-width:100%;overflow-x:clip}
+button,a,input,select,textarea{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid #b97885;outline-offset:2px
+}
+button:disabled{cursor:not-allowed;opacity:.58}
+.admin-list>div{
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;
+  padding:13px;border:1px solid var(--ig-line);border-radius:12px;background:#fff
+}
+.admin-list>div>span{flex:1 1 100%;min-width:0}
+.admin-list>div>button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:38px;padding:8px 12px;font-size:11px;font-weight:700
+}
+.admin-list>div>button:hover{background:var(--ig-soft);border-color:#dfc8cb}
+.admin-search,.admin-members-head>label{min-height:44px}
+.admin-search input,.admin-members-head>label input{min-width:0;width:100%}
+.admin-portal .category-admin form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-portal .category-admin form input{min-height:44px;padding:10px 12px}
+.admin-portal .category-admin form button{min-height:44px;grid-column:1/-1;justify-self:start}
+.dialog label{display:grid;gap:7px;min-width:0}
+.dialog input,.dialog select,.dialog textarea{width:100%;min-height:44px}
+.dialog .check{display:flex;align-items:center;gap:10px}
+.dialog .check input{width:18px;min-height:18px;flex:0 0 auto}
+.ig-bottom-nav button{min-width:0;min-height:46px}
+.notification-row,.admin-member-card,.submission-review-card{overflow-wrap:anywhere}
+@media(max-width:760px){
+  .admin-portal>.admin-workspace-nav{scroll-snap-type:x proximity}
+  .admin-workspace-nav button{scroll-snap-align:start;min-height:42px}
+  .admin-list>div{display:flex;align-items:stretch}
+  .admin-list>div>span{flex-basis:100%}
+  .admin-list>div>button{flex:1 1 calc(50% - 8px);min-width:0}
+  .admin-portal .category-admin form{grid-template-columns:1fr}
+  .admin-portal .category-admin form button{grid-column:1}
+  .ig-bottom-nav{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));padding-bottom:calc(7px + env(safe-area-inset-bottom))}
+}
+@media(max-width:420px){
+  .admin-list>div>button{flex-basis:100%}
+  .ig-bottom-nav button span{font-size:9px}
+  .ig-bottom-nav button svg{width:19px;height:19px}
+}

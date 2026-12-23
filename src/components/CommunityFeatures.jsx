@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { UploadCloud, MessageCircle, Send, Clock3, CheckCircle2 } from 'lucide-react';
+import { UploadCloud, MessageCircle, Send, Clock3, CheckCircle2, Trash2 } from 'lucide-react';
 
 const BUCKET = 'theatre-archive';
 const cleanSlug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100);
@@ -50,7 +50,7 @@ export function ScriptComments({scriptId,isAdmin=false,session,onLogin}){
   const [message,setMessage]=useState(''),[busy,setBusy]=useState(false),[replyTo,setReplyTo]=useState(null);
   async function load(){
     if(!scriptId||!supabase)return;
-    const {data,error}=await supabase.from('theatre_comments').select('id,display_name,body,created_at,parent_id').eq('script_id',scriptId).eq('status','approved').order('created_at',{ascending:true});
+    const {data,error}=await supabase.from('theatre_comments').select('id,display_name,body,created_at,parent_id,author_id').eq('script_id',scriptId).eq('status','approved').order('created_at',{ascending:true});
     if(error)setMessage('Komentar belum dapat dimuat: '+error.message);else setComments(data||[]);
   }
   useEffect(()=>{load();if(!scriptId||!supabase)return;const channel=supabase.channel('theatre-comments-'+scriptId).on('postgres_changes',{event:'*',schema:'public',table:'theatre_comments',filter:'script_id=eq.'+scriptId},()=>load()).subscribe();return()=>{supabase.removeChannel(channel);};},[scriptId,session?.user?.id]);
@@ -66,13 +66,33 @@ export function ScriptComments({scriptId,isAdmin=false,session,onLogin}){
     else{setBody('');setReplyTo(null);await load();setMessage('Komentar berhasil dipublikasikan.');}
     setBusy(false);
   }
+  const [deleting,setDeleting]=useState(null);
   const children=(id)=>comments.filter(c=>c.parent_id===id);
+  function countReplies(id){
+    return children(id).reduce((total,child)=>total+1+countReplies(child.id),0);
+  }
+  async function deleteComment(comment){
+    if(!session?.user||(!isAdmin&&comment.author_id!==session.user.id))return;
+    const replyCount=countReplies(comment.id);
+    const warning=replyCount
+      ? 'Komentar ini memiliki '+replyCount+' balasan. Menghapusnya juga akan menghapus seluruh balasan di bawahnya. Lanjutkan?'
+      : 'Hapus komentar ini secara permanen?';
+    if(!window.confirm(warning))return;
+    setDeleting(comment.id);setMessage('');
+    const {error}=await supabase.from('theatre_comments').delete().eq('id',comment.id);
+    if(error)setMessage('Komentar gagal dihapus: '+error.message);
+    else{if(replyTo===comment.id)setReplyTo(null);await load();setMessage('Komentar berhasil dihapus.');}
+    setDeleting(null);
+  }
   const roots=comments.filter(c=>!c.parent_id);
   function renderComment(c,depth=0){
     return <article className={'comment '+(depth?'comment-reply':'')} key={c.id} style={depth?{marginLeft:'clamp(10px, '+Math.min(depth*14,42)+'px, 42px)',borderLeft:'2px solid #d9b8b5'}:undefined}>
       <div><b>{c.display_name}</b><small>{new Date(c.created_at).toLocaleDateString('id-ID',{dateStyle:'medium'})}</small></div>
       <p>{c.body}</p>
-      <div className="comment-tools"><button type="button" onClick={()=>{setReplyTo(c.id);setBody('');setMessage('');}}>Balas</button></div>
+      <div className="comment-tools">
+        <button type="button" onClick={()=>{setReplyTo(c.id);setBody('');setMessage('');}}>Balas</button>
+        {(isAdmin||(session?.user&&c.author_id===session.user.id))&&<button type="button" className="comment-delete" disabled={deleting===c.id} onClick={()=>deleteComment(c)}><Trash2 size={12}/>{deleting===c.id?'Menghapus…':'Hapus'}</button>}
+      </div>
       {replyTo===c.id&&<form className="comment-reply-form" onSubmit={submit}>
         {!session?.user?<div className="comment-login-prompt"><p>Masuk sebagai anggota KOMSI untuk membalas komentar.</p><button type="button" className="primary" onClick={onLogin}>Masuk / Daftar Anggota</button></div>:<>
           <div className="comment-reply-context">Membalas <b>{c.display_name}</b></div>

@@ -82,7 +82,7 @@ export function PublicMemberProfile({memberId,session,onLogin,onOpenScript,onBac
 }
 
 export function NotificationCenter({session,onOpenScript,onOpenMember,onOpenSubmission}){
-  const [open,setOpen]=useState(false),[items,setItems]=useState([]),[profiles,setProfiles]=useState({}),[filter,setFilter]=useState('all');
+  const [open,setOpen]=useState(false),[items,setItems]=useState([]),[profiles,setProfiles]=useState({}),[filter,setFilter]=useState('all'),[live,setLive]=useState('CONNECTING'),[toast,setToast]=useState(false);
   const unread=items.filter(x=>!x.is_read).length;
   const visibleItems=filter==='unread'?items.filter(x=>!x.is_read):items;
   async function load(){
@@ -92,14 +92,26 @@ export function NotificationCenter({session,onOpenScript,onOpenMember,onOpenSubm
     const ids=[...new Set((data||[]).map(x=>x.actor_id).filter(Boolean))];
     if(ids.length){const p=await supabase.from('profiles').select('id,display_name,avatar_url').in('id',ids);if(!p.error)setProfiles(Object.fromEntries((p.data||[]).map(x=>[x.id,x])));}
   }
-  useEffect(()=>{load();if(!session?.user?.id||!supabase)return;const channel=supabase.channel('theatre-notifications-'+session.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'theatre_member_notifications',filter:'recipient_id=eq.'+session.user.id},()=>load()).subscribe();return()=>{supabase.removeChannel(channel);};},[session?.user?.id]);
-  async function markRead(id){const {error}=await supabase.from('theatre_member_notifications').update({is_read:true}).eq('id',id);if(!error)setItems(v=>v.map(x=>x.id===id?{...x,is_read:true}:x));}
+  useEffect(()=>{
+    if(!session?.user?.id||!supabase){setItems([]);setLive('OFF');return;}
+    let active=true;load();
+    const channel=supabase.channel('theatre-notifications-'+session.user.id)
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'theatre_member_notifications',filter:'recipient_id=eq.'+session.user.id},payload=>{
+        if(!active)return;const n=payload.new;
+        setItems(current=>[n,...current.filter(x=>x.id!==n.id)].slice(0,60));
+        supabase.from('profiles').select('id,display_name,avatar_url').eq('id',n.actor_id).maybeSingle().then(({data})=>{if(active&&data)setProfiles(v=>({...v,[data.id]:data}));});
+        setToast(true);window.setTimeout(()=>{if(active)setToast(false);},4200);
+      }).subscribe(status=>{if(active)setLive(status==='SUBSCRIBED'?'LIVE':status==='CHANNEL_ERROR'||status==='TIMED_OUT'?'RECONNECTING':status);});
+    return()=>{active=false;supabase.removeChannel(channel);};
+  },[session?.user?.id]);
+  async function markRead(id){const {error}=await supabase.from('theatre_member_notifications').update({is_read:true}).eq('id',id).eq('recipient_id',session.user.id);if(!error)setItems(v=>v.map(x=>x.id===id?{...x,is_read:true}:x));}
   async function markAllRead(){const {error}=await supabase.from('theatre_member_notifications').update({is_read:true}).eq('recipient_id',session.user.id).eq('is_read',false);if(!error)setItems(v=>v.map(x=>({...x,is_read:true})));}
   if(!session?.user)return null;
-  return <div className="notification-wrap"><button className="notification-trigger" onClick={()=>{setOpen(!open);if(!open)load();}} aria-label="Notifikasi"><Bell size={17}/>{unread>0&&<i>{unread>99?'99+':unread}</i>}</button>
-    {open&&<div className="notification-popover"><div className="notification-title"><b>Notifikasi</b><button onClick={load}>Perbarui</button></div><div className="notification-toolbar"><button className={filter==='all'?'active':''} onClick={()=>setFilter('all')}>Semua</button><button className={filter==='unread'?'active':''} onClick={()=>setFilter('unread')}>Belum dibaca ({unread})</button><button onClick={markAllRead} disabled={!unread}>Tandai semua dibaca</button></div>
-      {visibleItems.length?visibleItems.map(n=><button className={'notification-row '+(!n.is_read?'unread':'')} key={n.id} onClick={()=>{markRead(n.id);if(n.notification_type==='submission_rejected')onOpenSubmission?.();else if(n.script_id)onOpenScript?.(n.script_id);else if(n.notification_type==='member_follow'&&n.actor_id)onOpenMember?.(n.actor_id);}}><span>{n.notification_type==='script_like'?'♥':n.notification_type==='member_follow'?'＋':n.notification_type==='comment_reply'?'↳':n.notification_type==='submission_approved'?'✓':n.notification_type==='submission_rejected'?'×':'✎'}</span><div><b>{profiles[n.actor_id]?.display_name||'Anggota KOMSI'} {n.notification_type==='script_like'?'menyukai naskahmu':n.notification_type==='member_follow'?'mulai mengikuti kamu':n.notification_type==='comment_reply'?'membalas komentarmu':n.notification_type==='submission_approved'?'kiriman naskahmu disetujui':n.notification_type==='submission_rejected'?'kiriman naskahmu ditolak dan perlu diperbaiki':'mengomentari naskahmu'}</b><small>{new Date(n.created_at).toLocaleString('id-ID')}</small></div>{!n.is_read&&<Check size={14}/>}</button>):<p className="notification-empty">{filter==='unread'?'Tidak ada notifikasi yang belum dibaca.':'Belum ada notifikasi.'}</p>}
-    </div>}
+  return <div className="notification-wrap"><button className="notification-trigger" onClick={()=>{setOpen(!open);if(!open)load();}} aria-label={unread?unread+' notifikasi belum dibaca':'Notifikasi'} aria-expanded={open}><Bell size={17}/>{unread>0&&<i>{unread>99?'99+':unread}</i>}</button>
+    {toast&&!open&&<button className="notification-toast" onClick={()=>setOpen(true)}><Bell size={15}/> Notifikasi baru · Lihat</button>}
+    {open&&<><button className="notification-scrim" aria-label="Tutup notifikasi" onClick={()=>setOpen(false)}/><section className="notification-popover" aria-label="Pusat notifikasi"><div className="notification-title"><div><b>Notifikasi</b><small className={'notification-live '+(live==='LIVE'?'online':'')}>{live==='LIVE'?'● Terhubung langsung':'● '+live}</small></div><button aria-label="Tutup notifikasi" onClick={()=>setOpen(false)}>✕</button></div><div className="notification-toolbar"><button className={filter==='all'?'active':''} onClick={()=>setFilter('all')}>Semua</button><button className={filter==='unread'?'active':''} onClick={()=>setFilter('unread')}>Belum dibaca ({unread})</button><button onClick={markAllRead} disabled={!unread}>Tandai semua dibaca</button></div>
+      {visibleItems.length?visibleItems.map(n=><button className={'notification-row '+(!n.is_read?'unread':'')} key={n.id} onClick={()=>{markRead(n.id);setOpen(false);if(n.notification_type==='submission_rejected')onOpenSubmission?.();else if(n.notification_type==='member_follow'&&n.actor_id)onOpenMember?.(n.actor_id);else if(n.script_id)onOpenScript?.(n.script_id);}}><span className="notification-avatar">{profiles[n.actor_id]?.avatar_url?<img src={profiles[n.actor_id].avatar_url} alt=""/>:n.notification_type==='script_like'?'♥':n.notification_type==='member_follow'?'＋':n.notification_type==='comment_reply'?'↳':'✎'}</span><div><b>{profiles[n.actor_id]?.display_name||'Anggota KOMSI'} {n.notification_type==='script_like'?'menyukai naskahmu':n.notification_type==='member_follow'?'mulai mengikuti kamu':n.notification_type==='comment_reply'?'membalas komentarmu':n.notification_type==='submission_approved'?'kiriman naskahmu disetujui':n.notification_type==='submission_rejected'?'kiriman naskahmu ditolak dan perlu diperbaiki':'mengomentari naskahmu'}</b><small>{new Date(n.created_at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</small></div>{!n.is_read&&<i/>}</button>):<p className="notification-empty">{filter==='unread'?'Tidak ada notifikasi yang belum dibaca.':'Belum ada notifikasi.'}</p>}
+    </section></>}
   </div>;
 }
 

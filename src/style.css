@@ -1009,3 +1009,57 @@ header nav button.active:after{content:"";position:absolute;left:0;right:0;botto
   .embed-home .hero-actions .primary,
   .embed-home .hero-actions .embed-original-home-button{min-height:43px;padding:0 11px;font-size:10px}
 }
+
+
+/* Final responsive polish for the Google Sites embedded home. */
+.embed-home{width:100%;min-width:0;overflow:hidden}
+.embed-home .hero{border-radius:20px}
+@media(max-width:760px){
+  .embed-home .hero{
+    min-height:0;
+    padding:clamp(34px,7vw,52px) clamp(20px,5vw,34px);
+    background-position:58% center;
+  }
+  .embed-home .hero small{font-size:9px;letter-spacing:.16em}
+  .embed-home .hero h1{
+    max-width:12ch;
+    font-size:clamp(34px,7.4vw,46px);
+    line-height:1.06;
+    letter-spacing:-.055em;
+    margin:15px 0 13px;
+  }
+  .embed-home .hero p{max-width:48ch;font-size:13px;line-height:1.65;margin:0 0 19px}
+  .embed-home .hero-actions{
+    display:grid;
+    grid-template-columns:max-content max-content;
+    align-items:stretch;
+    justify-content:start;
+    gap:9px;
+    width:max-content;
+    max-width:100%;
+    margin-top:0;
+  }
+  .embed-home .hero-actions .primary,
+  .embed-home .hero-actions .embed-original-home-button{
+    min-width:0;
+    min-height:44px;
+    width:auto;
+    margin:0;
+    padding:0 13px;
+    border-radius:10px;
+    font-size:11px;
+    line-height:1.2;
+    white-space:nowrap;
+  }
+  .embed-home .intro{padding:38px 7vw 42px}
+  .embed-home .intro small{font-size:9px;letter-spacing:.16em}
+  .embed-home .intro h2{font-size:clamp(25px,6vw,31px);line-height:1.22;margin:12px 0}
+  .embed-home .intro p{font-size:13px;line-height:1.7;margin:0}
+  .embed-home .home-script-showcase,
+  .embed-home .media-showcase{padding-left:6vw;padding-right:6vw}
+}
+@media(max-width:390px){
+  .embed-home .hero-actions{grid-template-columns:1fr 1fr;width:100%}
+  .embed-home .hero-actions .primary,
+  .embed-home .hero-actions .embed-original-home-button{padding:0 9px;font-size:10px}
+}

@@ -982,3 +982,11 @@ header nav button.active:after{content:"";position:absolute;left:0;right:0;botto
 .embed-original-home-button:focus-visible{outline:3px solid #d69ba8;outline-offset:3px}
 .embed-original-home-button:active{transform:translateY(1px)}
 @media(max-width:600px){.embed-original-home-cta{margin:12px 12px 16px;padding:14px;align-items:stretch;flex-direction:column;gap:12px}.embed-original-home-copy b{font-size:13px}.embed-original-home-copy small{font-size:11px}.embed-original-home-button{width:100%;min-height:50px;font-size:13px}}
+
+
+/* Keep the embedded-home shortcut inline with the main hero action. */
+.hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px}
+.hero-actions .primary{margin-top:0}
+.hero-actions .embed-original-home-button{min-height:44px;padding:0 16px;border:1px solid #e6c3ca;border-radius:9px;background:#fff;color:#7c293b;font-size:11px;font-weight:800;box-shadow:none}
+.hero-actions .embed-original-home-button:hover{background:#f8edf0;border-color:#c98c99}
+@media(max-width:600px){.hero-actions{gap:9px}.hero-actions .primary,.hero-actions .embed-original-home-button{min-height:44px;padding:0 13px;font-size:10px}}

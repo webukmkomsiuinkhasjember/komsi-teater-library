@@ -100,7 +100,7 @@ export function MediaShowcase({isAdmin=false,session}){
      <h1>{selected.title}</h1>
      {selected.description?<p className="media-detail-description">{selected.description}</p>:<p className="media-detail-description media-detail-no-description">Belum ada keterangan untuk dokumentasi ini.</p>}
      {selected.media_type==='youtube'&&<a className="media-original-link" href={selected.youtube_url} target="_blank" rel="noreferrer"><PlayCircle size={15}/> Tonton langsung di YouTube <ExternalLink size={13}/></a>}
-     <div className="media-detail-credit"><span className="media-detail-mark">K</span><span><b>UKM KOMUNITAS SENI</b><small>UIN KHAS JEMBER · KOMSI TEATER LIBRARY</small></span></div>
+     <div className="media-detail-credit"><span className="media-detail-mark" aria-label="Logo KOMSI">KOMSI</span><span><b>UKM KOMUNITAS SENI</b><small>UIN KHAS JEMBER · KOMSI TEATER LIBRARY</small></span></div>
      {isAdmin&&<div className="media-admin-actions"><button type="button" className="media-edit" onClick={()=>beginEdit(selected)}><Pencil size={14}/> Edit dokumentasi</button><button type="button" className="media-delete" onClick={()=>remove(selected)}><Trash2 size={14}/> Hapus dokumentasi</button></div>}
     </div>
    </article>

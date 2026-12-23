@@ -696,3 +696,106 @@ button:hover,.btn:hover,.button:hover{
   background:rgba(255,255,255,.88)!important
  }
 }
+
+
+/* KOMSI Glass 2.0 — refined hierarchy, depth, motion and touch comfort. */
+:root{
+ --glass-surface:rgba(255,255,255,.42);
+ --glass-surface-hi:rgba(255,255,255,.64);
+ --glass-border:rgba(255,255,255,.82);
+ --glass-ink:#30252b;
+ --glass-muted:#776b72;
+ --glass-accent:#873746;
+ --glass-radius:22px;
+ --glass-elevation:0 18px 50px rgba(57,31,46,.095),inset 0 1px 0 rgba(255,255,255,.92);
+}
+body{
+ color:var(--glass-ink);
+ background:
+  radial-gradient(ellipse 42% 30% at 0% 0%,rgba(255,255,255,.94),transparent 72%),
+  radial-gradient(ellipse 38% 34% at 100% 10%,rgba(160,105,126,.23),transparent 72%),
+  radial-gradient(ellipse 45% 38% at 70% 100%,rgba(255,255,255,.8),transparent 72%),
+  linear-gradient(145deg,#eee8ed 0%,#f8f4f6 46%,#eae3ea 100%) fixed!important;
+ background-size:cover
+}
+main,.page-content,.app-main{isolation:isolate}
+.card,.panel,.surface,.script-card,.member-card,.community-card,
+.community-hero,.community-upload-invite,.community-overview>div,
+.admin-portal,.admin-stat-card,.admin-panel,.admin-card,
+.notification-panel,.notification-dropdown,.modal,.dialog,.profile-card,
+.member-profile-card,.script-detail-card,.comment-section,.comments-card{
+ border-radius:var(--glass-radius);
+ background:linear-gradient(145deg,rgba(255,255,255,.68),rgba(255,255,255,.30))!important;
+ border:1px solid var(--glass-border)!important;
+ box-shadow:var(--glass-elevation)!important;
+ -webkit-backdrop-filter:blur(30px) saturate(180%);
+ backdrop-filter:blur(30px) saturate(180%)
+}
+.script-card,.member-card,.community-card,.admin-card,.admin-stat-card,
+.community-overview>div,.notification-panel,.profile-card{
+ transition:transform .24s cubic-bezier(.2,.7,.2,1),box-shadow .24s ease,border-color .24s ease
+}
+.script-card:hover,.member-card:hover,.community-card:hover,.admin-card:hover,
+.admin-stat-card:hover,.community-overview>div:hover,.profile-card:hover{
+ transform:translateY(-3px);
+ border-color:rgba(255,255,255,.98)!important;
+ box-shadow:0 24px 58px rgba(57,31,46,.14),inset 0 1px 0 #fff!important
+}
+h1,h2,h3{letter-spacing:-.035em}
+p{line-height:1.65}
+button,.btn,.button{
+ min-height:38px;
+ border-radius:13px;
+ font-weight:650;
+ transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease
+}
+button:active,.btn:active,.button:active{transform:scale(.975)}
+button.primary,.btn-primary,.primary{
+ background:linear-gradient(135deg,#98485a,#762d3e)!important;
+ border:1px solid rgba(255,255,255,.34)!important;
+ box-shadow:0 9px 22px rgba(135,55,70,.22),inset 0 1px 0 rgba(255,255,255,.28)!important
+}
+input,select,textarea{
+ min-height:43px;
+ border-radius:13px!important;
+ color:var(--glass-ink)!important
+}
+input::placeholder,textarea::placeholder{color:#9b9095}
+:focus-visible{outline:3px solid rgba(135,55,70,.38)!important;outline-offset:3px}
+.ig-bottom-nav,.bottom-nav,.mobile-bottom-nav{
+ border-radius:22px 22px 0 0!important;
+ background:rgba(255,255,255,.56)!important;
+ box-shadow:0 -12px 38px rgba(57,31,46,.10),inset 0 1px 0 #fff!important
+}
+.admin-workspace-nav,.member-tabs{
+ padding:6px;
+ gap:6px;
+ border-radius:18px;
+ background:rgba(255,255,255,.38)!important
+}
+.admin-workspace-nav button.active,.member-tabs button.active{
+ background:linear-gradient(135deg,rgba(135,55,70,.96),rgba(112,42,59,.96))!important;
+ color:#fff!important;
+ box-shadow:0 7px 18px rgba(135,55,70,.20)!important
+}
+.ig-comments,.comment-section,.comments-card{
+ background:rgba(255,255,255,.38)!important;
+ border:1px solid rgba(255,255,255,.78)!important;
+ border-radius:20px!important
+}
+.ig-comment-bubble,.comment-bubble{
+ background:rgba(255,255,255,.56)!important;
+ border:1px solid rgba(255,255,255,.86)!important;
+ border-radius:15px!important
+}
+@media(max-width:700px){
+ :root{--glass-radius:18px}
+ .script-card:hover,.member-card:hover,.community-card:hover,.admin-card:hover,
+ .admin-stat-card:hover,.community-overview>div:hover,.profile-card:hover{transform:none}
+ button,.btn,.button{min-height:42px}
+ .ig-bottom-nav,.bottom-nav,.mobile-bottom-nav{border-radius:20px 20px 0 0!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .script-card,.member-card,.community-card,.admin-card,.admin-stat-card,.profile-card,
+ button,.btn,.button{transition:none!important}
+}

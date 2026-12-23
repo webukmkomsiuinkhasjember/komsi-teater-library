@@ -78,6 +78,8 @@ function Avatar({url,name,size=54}){return <span className="member-avatar" style
 
 export function MemberProfile({session,onLogin}){
   const [profile,setProfile]=useState({display_name:'',bio:'',avatar_url:''}),[follows,setFollows]=useState(0),[following,setFollowing]=useState(0),[visits,setVisits]=useState(0),[message,setMessage]=useState(''),[avatar,setAvatar]=useState(null),[busy,setBusy]=useState(false),[newPassword,setNewPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState(''),[securityMessage,setSecurityMessage]=useState(''),[shareMessage,setShareMessage]=useState('');
+  const avatarPreview=useMemo(()=>avatar?URL.createObjectURL(avatar):'',[avatar]);
+  useEffect(()=>()=>{if(avatarPreview)URL.revokeObjectURL(avatarPreview);},[avatarPreview]);
   async function load(){
     if(!session?.user?.id||!supabase)return;
     const id=session.user.id;
@@ -124,7 +126,7 @@ export function MemberProfile({session,onLogin}){
     </section>
     <div className="profile-edit-heading"><div><small className="eyebrow">PENGATURAN IDENTITAS</small><h3>Edit profil</h3><p>Perbarui informasi yang terlihat oleh anggota lain.</p></div><button className="primary" disabled={busy}>{busy?'Menyimpan…':'Simpan perubahan'}</button></div>
     <div className="profile-edit-grid">
-      <div className="profile-photo-field"><Avatar url={avatar?URL.createObjectURL(avatar):profile.avatar_url} name={profile.display_name} size={76}/><div><b>Foto profil</b><p>Gunakan foto yang jelas. Gambar otomatis dikompres di bawah 1 MB.</p><label className="profile-file-button"><Camera size={14}/> Pilih foto<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setAvatar(e.target.files?.[0]||null)}/></label>{avatar&&<small>{avatar.name} · siap dikompres saat disimpan</small>}</div></div>
+      <div className="profile-photo-field"><Avatar url={avatarPreview||profile.avatar_url} name={profile.display_name} size={76}/><div><b>Foto profil</b><p>Gunakan foto yang jelas. Gambar otomatis dikompres di bawah 1 MB.</p><label className="profile-file-button"><Camera size={14}/> Pilih foto<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setAvatar(e.target.files?.[0]||null)}/></label>{avatar&&<small>{avatar.name} · siap dikompres saat disimpan</small>}</div></div>
       <label>Nama tampilan<input value={profile.display_name} onChange={e=>setProfile({...profile,display_name:e.target.value})} required maxLength="80" placeholder="Nama yang ditampilkan"/></label>
       <label className="profile-bio-field">Bio singkat<textarea rows="4" maxLength="500" value={profile.bio} onChange={e=>setProfile({...profile,bio:e.target.value})} placeholder="Ceritakan minatmu di dunia teater…"/></label>
     </div>

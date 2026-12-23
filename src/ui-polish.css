@@ -611,3 +611,88 @@ a{ text-underline-offset:3px }
   backdrop-filter:blur(14px) saturate(140%)
  }
 }
+
+
+/* Extra-glassy finish: layered translucency, luminous edges and soft reflections. */
+:root{
+ --komsi-glass-bg:rgba(255,255,255,.40);
+ --komsi-glass-strong:rgba(255,255,255,.58);
+ --komsi-glass-line:rgba(255,255,255,.76);
+ --komsi-glass-shadow:0 18px 48px rgba(64,35,47,.105),inset 0 1px 0 rgba(255,255,255,.9);
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.82),transparent 30%),
+  radial-gradient(ellipse at 88% 22%,rgba(183,132,145,.25),transparent 32%),
+  radial-gradient(ellipse at 52% 92%,rgba(255,255,255,.72),transparent 36%),
+  linear-gradient(135deg,#eee7ec 0%,#f7f2f4 48%,#eae3e9 100%) fixed!important
+}
+.card,.panel,.surface,.script-card,.member-card,.community-card,
+.community-hero,.community-upload-invite,.community-overview>div,
+.admin-portal,.admin-stat-card,.admin-panel,.admin-card,
+.notification-panel,.notification-dropdown,.modal,.dialog,.profile-card,
+.member-profile-card,.script-detail-card,.comment-section,.comments-card{
+ position:relative;
+ overflow:hidden;
+ background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.30))!important;
+ border:1px solid rgba(255,255,255,.82)!important;
+ box-shadow:0 18px 48px rgba(64,35,47,.10),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.24)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(175%);
+ backdrop-filter:blur(28px) saturate(175%)
+}
+.card:before,.panel:before,.surface:before,.script-card:before,.member-card:before,
+.community-card:before,.community-hero:before,.community-upload-invite:before,
+.admin-panel:before,.admin-card:before,.notification-panel:before,.notification-dropdown:before,
+.profile-card:before,.member-profile-card:before,.script-detail-card:before,
+.comment-section:before,.comments-card:before{
+ content:"";position:absolute;inset:0 0 auto;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.98),transparent);
+ pointer-events:none;z-index:1
+}
+header,.site-header,.app-header,.topbar,.main-header,.ig-bottom-nav,.bottom-nav,.mobile-bottom-nav{
+ background:rgba(255,255,255,.48)!important;
+ border:1px solid rgba(255,255,255,.82)!important;
+ box-shadow:0 12px 36px rgba(64,35,47,.09),inset 0 1px 0 rgba(255,255,255,.95)!important;
+ -webkit-backdrop-filter:blur(30px) saturate(185%)!important;
+ backdrop-filter:blur(30px) saturate(185%)!important
+}
+.admin-workspace-nav,.member-tabs{
+ background:rgba(255,255,255,.34)!important;
+ border:1px solid rgba(255,255,255,.72)!important;
+ border-radius:16px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 22px rgba(64,35,47,.045);
+ -webkit-backdrop-filter:blur(22px) saturate(170%);
+ backdrop-filter:blur(22px) saturate(170%)
+}
+input,select,textarea{
+ background:rgba(255,255,255,.48)!important;
+ border:1px solid rgba(255,255,255,.88)!important;
+ box-shadow:inset 0 2px 5px rgba(64,35,47,.035),0 5px 16px rgba(64,35,47,.035)!important;
+ -webkit-backdrop-filter:blur(16px);
+ backdrop-filter:blur(16px)
+}
+.admin-list>div,.comment-bubble,.ig-comment-bubble{
+ background:rgba(255,255,255,.38)!important;
+ border:1px solid rgba(255,255,255,.78)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 22px rgba(64,35,47,.045)
+}
+button:not(.primary):not(.btn-primary):not(.active){
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.7)
+}
+button:hover,.btn:hover,.button:hover{
+ box-shadow:0 8px 22px rgba(135,55,70,.12),inset 0 1px 0 rgba(255,255,255,.8)
+}
+@media(max-width:700px){
+ .card,.panel,.surface,.script-card,.member-card,.community-card,
+ .community-hero,.community-upload-invite,.admin-panel,.admin-card,
+ .comment-section,.comments-card{
+  -webkit-backdrop-filter:blur(20px) saturate(155%);
+  backdrop-filter:blur(20px) saturate(155%)
+ }
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .card,.panel,.surface,.script-card,.member-card,.community-card,
+ .community-hero,.community-upload-invite,.admin-panel,.admin-card{
+  background:rgba(255,255,255,.88)!important
+ }
+}

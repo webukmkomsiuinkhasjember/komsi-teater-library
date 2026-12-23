@@ -124,7 +124,7 @@ function App(){
   async function removeMember(member){
     if(!superAdmin||!member?.id)return;
     const name=member.display_name||'anggota ini';
-    if(!window.confirm('Hapus akun '+name+' secara permanen?\\n\\nAkun tidak dapat dipulihkan. Naskah dan media yang pernah dibuat tetap tersimpan, tetapi kepemilikannya dilepas. Komentar lama tetap tampil tanpa tautan profil. Relasi follow, suka, simpan, dan notifikasi anggota ini akan dihapus.'))return;
+    if(!window.confirm('Hapus akun '+name+' secara permanen?\n\nAkun tidak dapat dipulihkan. Naskah dan media yang pernah dibuat tetap tersimpan, tetapi kepemilikannya dilepas. Komentar lama tetap tampil tanpa tautan profil. Relasi follow, suka, simpan, dan notifikasi anggota ini akan dihapus.'))return;
     setSaving(true);
     try{
       const {data,error}=await supabase.functions.invoke('admin-delete-member',{body:{userId:member.id}});

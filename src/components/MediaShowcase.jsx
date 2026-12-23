@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { compressImageUnder1MB } from '../lib/imageCompression';
-import { ImagePlus, Video, Trash2, ExternalLink, Images } from 'lucide-react';
+import { ImagePlus, Video, Trash2, ExternalLink, Images, Pencil, X } from 'lucide-react';
 
 const BUCKET='theatre-archive';
 function youtubeId(value){
@@ -19,7 +19,7 @@ function youtubeId(value){
 function mediaUrl(path){return path?supabase?.storage.from(BUCKET).getPublicUrl(path).data.publicUrl:null;}
 
 export function MediaShowcase({isAdmin=false,session}){
- const [items,setItems]=useState([]),[detailId,setDetailId]=useState(()=>window.location.hash.startsWith('#dokumentasi/')?window.location.hash.slice(13):''),[loading,setLoading]=useState(true),[type,setType]=useState('photo'),[title,setTitle]=useState(''),[description,setDescription]=useState(''),[youtube,setYoutube]=useState(''),[file,setFile]=useState(null),[published,setPublished]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [items,setItems]=useState([]),[detailId,setDetailId]=useState(()=>window.location.hash.startsWith('#dokumentasi/')?window.location.hash.slice(13):''),[loading,setLoading]=useState(true),[type,setType]=useState('photo'),[title,setTitle]=useState(''),[description,setDescription]=useState(''),[youtube,setYoutube]=useState(''),[file,setFile]=useState(null),[published,setPublished]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[editing,setEditing]=useState(false),[editType,setEditType]=useState('photo'),[editTitle,setEditTitle]=useState(''),[editDescription,setEditDescription]=useState(''),[editYoutube,setEditYoutube]=useState(''),[editFile,setEditFile]=useState(null),[editPublished,setEditPublished]=useState(true);
  async function load(){
   setLoading(true);
   try{
@@ -60,6 +60,27 @@ export function MediaShowcase({isAdmin=false,session}){
   }catch(err){setMessage('Gagal menyimpan media: '+err.message);}
   finally{setBusy(false);}
  }
+ function beginEdit(item){
+  setEditType(item.media_type||'photo');setEditTitle(item.title||'');setEditDescription(item.description||'');setEditYoutube(item.youtube_url||'');setEditFile(null);setEditPublished(!!item.is_published);setEditing(true);setMessage('');
+ }
+ async function updateMedia(e){
+  e.preventDefault();if(busy||!selected)return;
+  if(!session?.user){setMessage('Sesi admin tidak ditemukan. Silakan masuk kembali.');return;}
+  const yt=editType==='youtube'?youtubeId(editYoutube):'';
+  if(editType==='youtube'&&!yt){setMessage('Masukkan tautan YouTube yang valid.');return;}
+  if(editType!=='youtube'&&editFile&&(!editFile.type.startsWith('image/')||editFile.size>20*1024*1024)){setMessage('Pilih gambar maksimal 20 MB.');return;}
+  if(editType!=='youtube'&&!editFile&&!selected.media_path){setMessage('Pilih file gambar untuk jenis media ini.');return;}
+  setBusy(true);setMessage('');let uploadedPath=null;
+  try{
+   let nextPath=editType==='youtube'?null:selected.media_path||null;
+   if(editType!=='youtube'&&editFile){const optimized=await compressImageUnder1MB(editFile);uploadedPath='gallery/'+crypto.randomUUID()+'/'+Date.now()+'.webp';const {error:uploadError}=await supabase.storage.from(BUCKET).upload(uploadedPath,optimized,{upsert:false,contentType:'image/webp',cacheControl:'31536000'});if(uploadError)throw uploadError;nextPath=uploadedPath;}
+   const {error}=await supabase.from('theatre_media').update({title:editTitle.trim(),description:editDescription.trim(),media_type:editType,media_path:nextPath,youtube_url:editType==='youtube'?editYoutube.trim():null,is_published:editPublished,updated_at:new Date().toISOString()}).eq('id',selected.id);
+   if(error)throw error;
+   if(selected.media_path&&selected.media_path!==nextPath)await supabase.storage.from(BUCKET).remove([selected.media_path]);
+   setEditing(false);setEditFile(null);await load();setMessage('Dokumentasi berhasil diperbarui.');
+  }catch(err){if(uploadedPath)await supabase.storage.from(BUCKET).remove([uploadedPath]);setMessage('Gagal memperbarui dokumentasi: '+(err?.message||'Terjadi kesalahan.'));}
+  finally{setBusy(false);}
+ }
  async function remove(item){
   if(!confirm('Hapus media “'+item.title+'”?'))return;
   const {error}=await supabase.from('theatre_media').delete().eq('id',item.id);
@@ -75,9 +96,19 @@ export function MediaShowcase({isAdmin=false,session}){
    <div className="media-detail-visual">{selected.media_type==='youtube'?<div className="media-video media-detail-video"><iframe src={'https://www.youtube-nocookie.com/embed/'+youtubeId(selected.youtube_url)} title={selected.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>:<img src={mediaUrl(selected.media_path)} alt={selected.title}/>}</div>
    <div className="media-detail-copy"><small>{selected.media_type==='youtube'?'VIDEO YOUTUBE':selected.media_type==='poster'?'POSTER KEGIATAN':'FOTO DOKUMENTASI'} · {new Date(selected.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</small><h1>{selected.title}</h1>{selected.description&&<p>{selected.description}</p>}
     {selected.media_type==='youtube'&&<a className="media-original-link" href={selected.youtube_url} target="_blank" rel="noreferrer">Tonton di YouTube ↗</a>}
-    {isAdmin&&<button className="media-delete" onClick={()=>remove(selected)}><Trash2 size={14}/> Hapus dokumentasi</button>}
+    {isAdmin&&<div className="media-admin-actions"><button type="button" className="media-edit" onClick={()=>beginEdit(selected)}><Pencil size={14}/> Edit dokumentasi</button><button type="button" className="media-delete" onClick={()=>remove(selected)}><Trash2 size={14}/> Hapus dokumentasi</button></div>}
    </div>
   </article>
+   {isAdmin&&editing&&<form className="media-edit-form" onSubmit={updateMedia}>
+    <div className="media-edit-heading"><div><small className="eyebrow">PENGELOLAAN GALERI</small><h3>Edit dokumentasi</h3></div><button type="button" className="media-edit-close" onClick={()=>setEditing(false)} aria-label="Tutup editor"><X size={17}/></button></div>
+    <label>Jenis media<select value={editType} onChange={e=>setEditType(e.target.value)}><option value="photo">Foto dokumentasi</option><option value="poster">Poster kegiatan</option><option value="youtube">Dokumentasi video YouTube</option></select></label>
+    <label>Judul<input required maxLength="160" value={editTitle} onChange={e=>setEditTitle(e.target.value)}/></label>
+    <label>Keterangan<textarea rows="3" maxLength="1200" value={editDescription} onChange={e=>setEditDescription(e.target.value)}/></label>
+    {editType==="youtube"?<label>Tautan YouTube<input required type="url" value={editYoutube} onChange={e=>setEditYoutube(e.target.value)} placeholder="Tempel tautan YouTube"/></label>:<label>Ganti file gambar (opsional)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setEditFile(e.target.files?.[0]||null)}/><small>{selected.media_path&&!editFile?"File saat ini dipertahankan jika tidak memilih file baru. ":""}JPG, PNG, WebP · maksimal 20 MB.</small></label>}
+    <label className="media-publish-check"><input type="checkbox" checked={editPublished} onChange={e=>setEditPublished(e.target.checked)}/> Tampilkan di beranda</label>
+    <div className="media-edit-actions"><button className="primary" disabled={busy}>{busy?"Menyimpan…":"Simpan perubahan"}</button><button type="button" className="media-edit-cancel" disabled={busy} onClick={()=>setEditing(false)}>Batal</button></div>
+    {message&&<p className="community-message" role="status">{message}</p>}
+   </form>}
   <div className="media-detail-footer">KOMSI TEATER LIBRARY · UKM KOMUNITAS SENI UIN KHAS JEMBER</div>
  </main>;
  if(detailId&&!selected)return <main className="media-detail-page"><button type="button" className="media-back" onClick={closeDetail}>← Kembali ke galeri</button><div className="media-empty"><Images size={28}/><p>Dokumentasi tidak ditemukan atau belum dipublikasikan.</p></div></main>;
@@ -94,7 +125,7 @@ export function MediaShowcase({isAdmin=false,session}){
   </form>}
   {loading?<div className="media-empty" role="status"><span className="media-loading-spinner" aria-hidden="true"/><p>Memuat galeri…</p></div>:items.length?<div className="media-grid">{items.map(item=><article className="media-tile" key={item.id}>
    {item.media_type==='youtube'?<div className="media-video"><iframe src={'https://www.youtube-nocookie.com/embed/'+youtubeId(item.youtube_url)} title={item.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>:<button type="button" className={'media-image '+(item.media_type==='poster'?'media-poster':'')} onClick={()=>openDetail(item)} aria-label={'Lihat dokumentasi '+item.title}><img src={mediaUrl(item.media_path)} alt={item.title} loading="lazy"/></button>}
-   <div className="media-tile-copy"><small>{item.media_type==='youtube'?'VIDEO YOUTUBE':item.media_type==='poster'?'POSTER KEGIATAN':'FOTO DOKUMENTASI'}</small><h3>{item.title}</h3>{item.description&&<p>{item.description}</p>}<button type="button" className="media-detail-link" onClick={()=>openDetail(item)}>Lihat detail <ExternalLink size={13}/></button>{isAdmin&&<button className="media-delete" onClick={()=>remove(item)}><Trash2 size={14}/> Hapus</button>}</div>
+   <div className="media-tile-copy"><small>{item.media_type==='youtube'?'VIDEO YOUTUBE':item.media_type==='poster'?'POSTER KEGIATAN':'FOTO DOKUMENTASI'}</small><h3>{item.title}</h3>{item.description&&<p>{item.description}</p>}<button type="button" className="media-detail-link" onClick={()=>openDetail(item)}>Lihat detail <ExternalLink size={13}/></button>{isAdmin&&<button className="media-edit" onClick={()=>{openDetail(item);beginEdit(item);}}><Pencil size={13}/> Edit</button>}{isAdmin&&<button className="media-delete" onClick={()=>remove(item)}><Trash2 size={14}/> Hapus</button>}</div>
   </article>)}</div>:<div className="media-empty"><Images size={28}/><p>Dokumentasi foto, poster, dan video akan ditampilkan di sini.</p></div>}
   {message&&!isAdmin&&<p className="community-message">{message}</p>}
  </section>;

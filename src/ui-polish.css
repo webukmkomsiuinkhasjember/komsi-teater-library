@@ -1740,3 +1740,34 @@ body:has(.embed-page){margin:0}
  .embed-pdf{height:76vh;min-height:360px}
  .embed-open-link{margin:12px}
 }
+
+
+/* Homepage embed: retain the full homepage content without site chrome */
+html:has(.embed-home),body:has(.embed-home),#root:has(.embed-home){
+ min-height:100%;
+ width:100%;
+ background:#f7f4f5;
+}
+body:has(.embed-home){margin:0;overflow-x:hidden}
+#root:has(.embed-home){padding:0!important;margin:0!important}
+.embed-home{
+ display:block;
+ width:100%;
+ min-height:100vh;
+ margin:0 auto;
+ padding:0;
+ overflow-x:clip;
+ background:#f7f4f5;
+}
+.embed-home>.hero,
+.embed-home>.intro,
+.embed-home>.home-script-showcase,
+.embed-home>.home-cta,
+.embed-home>section{
+ box-sizing:border-box;
+}
+.embed-home .hero{margin-top:0}
+@media(max-width:600px){
+ .embed-home{width:100%;padding:0}
+ .embed-home>.hero,.embed-home>.intro,.embed-home>.home-script-showcase,.embed-home>.home-cta{border-radius:0}
+}

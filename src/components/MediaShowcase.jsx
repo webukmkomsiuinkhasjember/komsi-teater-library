@@ -28,6 +28,9 @@ export function MediaShowcase({isAdmin=false,session}){
   if(error)setMessage('Galeri belum dapat dimuat: '+error.message);else setItems(data||[]);
  }
  useEffect(()=>{load();},[isAdmin]);
+ useEffect(()=>{const sync=()=>setDetailId(window.location.hash.startsWith('#dokumentasi/')?window.location.hash.slice(13):'');window.addEventListener('hashchange',sync);window.addEventListener('popstate',sync);return()=>{window.removeEventListener('hashchange',sync);window.removeEventListener('popstate',sync);};},[]);
+ function openDetail(item){setDetailId(item.id);history.pushState({},'',`#dokumentasi/${item.id}`);window.scrollTo({top:0,behavior:'smooth'});}
+ function closeDetail(){setDetailId('');history.pushState({},'','#');window.scrollTo({top:0,behavior:'smooth'});}
  async function save(e){
   e.preventDefault();if(busy)return;
   if(!session?.user){setMessage('Masuk sebagai pengelola untuk menambahkan media.');return;}
@@ -58,6 +61,19 @@ export function MediaShowcase({isAdmin=false,session}){
   if(item.media_path)await supabase.storage.from(BUCKET).remove([item.media_path]);
   await load();setMessage('Media dihapus.');
  }
+ const selected=items.find(x=>x.id===detailId);
+ if(detailId&&selected)return <main className="media-detail-page">
+  <div className="media-detail-top"><button type="button" className="media-back" onClick={closeDetail}>← Kembali ke galeri</button><small className="eyebrow">DOKUMENTASI KOMSI TEATER</small></div>
+  <article className="media-detail-card">
+   <div className="media-detail-visual">{selected.media_type==='youtube'?<div className="media-video media-detail-video"><iframe src={'https://www.youtube-nocookie.com/embed/'+youtubeId(selected.youtube_url)} title={selected.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>:<img src={mediaUrl(selected.media_path)} alt={selected.title}/>}</div>
+   <div className="media-detail-copy"><small>{selected.media_type==='youtube'?'VIDEO YOUTUBE':selected.media_type==='poster'?'POSTER KEGIATAN':'FOTO DOKUMENTASI'} · {new Date(selected.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</small><h1>{selected.title}</h1>{selected.description&&<p>{selected.description}</p>}
+    {selected.media_type==='youtube'&&<a className="media-original-link" href={selected.youtube_url} target="_blank" rel="noreferrer">Tonton di YouTube ↗</a>}
+    {isAdmin&&<button className="media-delete" onClick={()=>remove(selected)}><Trash2 size={14}/> Hapus dokumentasi</button>}
+   </div>
+  </article>
+  <div className="media-detail-footer">KOMSI TEATER LIBRARY · UKM KOMUNITAS SENI UIN KHAS JEMBER</div>
+ </main>;
+ if(detailId&&!selected)return <main className="media-detail-page"><button type="button" className="media-back" onClick={closeDetail}>← Kembali ke galeri</button><div className="media-empty"><Images size={28}/><p>Dokumentasi tidak ditemukan atau belum dipublikasikan.</p></div></main>;
  return <section className="media-showcase">
   <div className="media-showcase-head"><div><small className="eyebrow">DOKUMENTASI & KARYA</small><h2>Galeri <i>Panggung.</i></h2><p>Foto, poster, dan rekaman perjalanan teater KOMSI.</p></div><span><Images size={22}/></span></div>
   {isAdmin&&<form className="media-admin-form" onSubmit={save}>
@@ -70,8 +86,8 @@ export function MediaShowcase({isAdmin=false,session}){
    {message&&<p className="community-message" role="status">{message}</p>}
   </form>}
   {items.length?<div className="media-grid">{items.map(item=><article className="media-tile" key={item.id}>
-   {item.media_type==='youtube'?<div className="media-video"><iframe src={'https://www.youtube-nocookie.com/embed/'+youtubeId(item.youtube_url)} title={item.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>:<a className={'media-image '+(item.media_type==='poster'?'media-poster':'')} href={mediaUrl(item.media_path)} target="_blank" rel="noreferrer"><img src={mediaUrl(item.media_path)} alt={item.title} loading="lazy"/></a>}
-   <div className="media-tile-copy"><small>{item.media_type==='youtube'?'VIDEO YOUTUBE':item.media_type==='poster'?'POSTER KEGIATAN':'FOTO DOKUMENTASI'}</small><h3>{item.title}</h3>{item.description&&<p>{item.description}</p>}{isAdmin&&<button className="media-delete" onClick={()=>remove(item)}><Trash2 size={14}/> Hapus</button>}</div>
+   {item.media_type==='youtube'?<div className="media-video"><iframe src={'https://www.youtube-nocookie.com/embed/'+youtubeId(item.youtube_url)} title={item.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>:<button type="button" className={'media-image '+(item.media_type==='poster'?'media-poster':'')} onClick={()=>openDetail(item)} aria-label={'Lihat dokumentasi '+item.title}><img src={mediaUrl(item.media_path)} alt={item.title} loading="lazy"/></button>}
+   <div className="media-tile-copy"><small>{item.media_type==='youtube'?'VIDEO YOUTUBE':item.media_type==='poster'?'POSTER KEGIATAN':'FOTO DOKUMENTASI'}</small><h3>{item.title}</h3>{item.description&&<p>{item.description}</p>}<button type="button" className="media-detail-link" onClick={()=>openDetail(item)}>Lihat detail <ExternalLink size={13}/></button>{isAdmin&&<button className="media-delete" onClick={()=>remove(item)}><Trash2 size={14}/> Hapus</button>}</div>
   </article>)}</div>:<div className="media-empty"><Images size={28}/><p>Dokumentasi foto, poster, dan video akan ditampilkan di sini.</p></div>}
   {message&&!isAdmin&&<p className="community-message">{message}</p>}
  </section>;

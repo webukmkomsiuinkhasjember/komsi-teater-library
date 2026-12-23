@@ -47,49 +47,35 @@ export function PublicSubmission({session,onLogin,initialSubmission,onResubmitte
 
 export function ScriptComments({scriptId,isAdmin=false,session}){
   const [comments,setComments]=useState([]),[name,setName]=useState(''),[body,setBody]=useState('');
-  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false),[replyTo,setReplyTo]=useState(null),[editing,setEditing]=useState(null),[editBody,setEditBody]=useState('');
+  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false),[replyTo,setReplyTo]=useState(null);
   async function load(){
     if(!scriptId||!supabase)return;
-    let q=supabase.from('theatre_comments').select('id,display_name,body,status,created_at,author_id,parent_id,updated_at').eq('script_id',scriptId).order('created_at',{ascending:true});
-    if(!isAdmin)q=q.eq('status','approved');
-    const {data,error}=await q;
+    const {data,error}=await supabase.from('theatre_comments').select('id,display_name,body,created_at,parent_id').eq('script_id',scriptId).eq('status','approved').order('created_at',{ascending:true});
     if(error)setMessage('Komentar belum dapat dimuat: '+error.message);else setComments(data||[]);
   }
-  useEffect(()=>{load();if(!scriptId||!supabase)return;const channel=supabase.channel('theatre-comments-'+scriptId).on('postgres_changes',{event:'*',schema:'public',table:'theatre_comments',filter:'script_id=eq.'+scriptId},()=>load()).subscribe();return()=>{supabase.removeChannel(channel);};},[scriptId,isAdmin,session?.user?.id]);
+  useEffect(()=>{load();if(!scriptId||!supabase)return;const channel=supabase.channel('theatre-comments-'+scriptId).on('postgres_changes',{event:'*',schema:'public',table:'theatre_comments',filter:'script_id=eq.'+scriptId},()=>load()).subscribe();return()=>{supabase.removeChannel(channel);};},[scriptId,session?.user?.id]);
   async function submit(e){
     e.preventDefault();if(busy||!body.trim())return;if(!supabase){setMessage('Koneksi database belum tersedia.');return;}setBusy(true);setMessage('');
-    const payload={script_id:scriptId,display_name:(session?.user?.user_metadata?.display_name||name||'Anggota KOMSI').trim(),body:body.trim(),status:'pending',author_id:session?.user?.id||null,parent_id:replyTo||null};
+    const payload={script_id:scriptId,display_name:(session?.user?.user_metadata?.display_name||name||'Anggota KOMSI').trim(),body:body.trim(),status:'approved',author_id:session?.user?.id||null,parent_id:replyTo||null};
     const {error}=await supabase.from('theatre_comments').insert(payload);
     if(error)setMessage('Komentar gagal dikirim: '+error.message);
-    else{setName('');setBody('');setReplyTo(null);setMessage('Komentar terkirim dan akan tampil setelah dimoderasi.');}
+    else{setName('');setBody('');setReplyTo(null);await load();setMessage('Komentar berhasil dipublikasikan.');}
     setBusy(false);
-  }
-  async function moderate(id,status){
-    const {error}=await supabase.from('theatre_comments').update({status}).eq('id',id);
-    if(error)setMessage('Moderasi gagal: '+error.message);else{setMessage('Status komentar diperbarui.');load();}
-  }
-  async function saveEdit(id){
-    const {error}=await supabase.from('theatre_comments').update({body:editBody.trim(),updated_at:new Date().toISOString()}).eq('id',id);
-    if(error)setMessage('Edit komentar gagal: '+error.message);else{setEditing(null);setMessage('Komentar diperbarui.');load();}
   }
   const roots=comments.filter(c=>!c.parent_id);
   const children=(id)=>comments.filter(c=>c.parent_id===id);
   function renderComment(c,reply=false){
     return <article className={'comment '+(reply?'comment-reply':'')} key={c.id}>
-      <div><b>{c.display_name}</b><small>{new Date(c.created_at).toLocaleDateString('id-ID',{dateStyle:'medium'})}{c.updated_at&&new Date(c.updated_at)>new Date(c.created_at)?' · Diedit':''} · {c.status==='approved'?'Ditampilkan':c.status==='pending'?'Menunggu moderasi':'Ditolak'}</small></div>
-      {editing===c.id?<div className="comment-edit"><textarea rows="3" value={editBody} onChange={e=>setEditBody(e.target.value)}/><button onClick={()=>saveEdit(c.id)}>Simpan</button><button onClick={()=>setEditing(null)}>Batal</button></div>:<p>{c.body}</p>}
-      <div className="comment-tools">
-        {!reply&&<button type="button" onClick={()=>{setReplyTo(c.id);setBody('');}}>Balas</button>}
-        {session?.user?.id===c.author_id&&c.status==='pending'&&editing!==c.id&&<button type="button" onClick={()=>{setEditing(c.id);setEditBody(c.body);}}>Edit</button>}
-        {isAdmin&&c.status==='pending'&&<><button type="button" onClick={()=>moderate(c.id,'approved')}>Setujui</button><button type="button" onClick={()=>moderate(c.id,'rejected')}>Tolak</button></>}
-      </div>
+      <div><b>{c.display_name}</b><small>{new Date(c.created_at).toLocaleDateString('id-ID',{dateStyle:'medium'})}</small></div>
+      <p>{c.body}</p>
+      <div className="comment-tools">{!reply&&<button type="button" onClick={()=>{setReplyTo(c.id);setBody('');}}>Balas</button>}</div>
       {!reply&&children(c.id).map(x=>renderComment(x,true))}
       {replyTo===c.id&&<form className="comment-reply-form" onSubmit={submit}><textarea required minLength="3" maxLength="1200" rows="2" value={body} onChange={e=>setBody(e.target.value)} placeholder="Tulis balasan..."/>{!session?.user&&<input required minLength="2" maxLength="80" value={name} onChange={e=>setName(e.target.value)} placeholder="Nama kamu"/>}<button className="primary" disabled={busy}>{busy?'Mengirim…':'Kirim balasan'}</button><button type="button" onClick={()=>setReplyTo(null)}>Batal</button></form>}
     </article>;
   }
   return <section className="comments"><div className="comments-heading"><MessageCircle size={21}/><h2>Diskusi & komentar</h2></div>
-    {roots.length?roots.map(c=>renderComment(c)):<p className="no-comments">Belum ada komentar yang ditampilkan.</p>}
-    {!replyTo&&<form className="comment-form" onSubmit={submit}><h3>Tinggalkan komentar</h3>{!session?.user&&<label>Nama<input required minLength="2" maxLength="80" value={name} onChange={e=>setName(e.target.value)}/></label>}<label>Komentar<textarea required minLength="3" maxLength="1200" rows="3" value={body} onChange={e=>setBody(e.target.value)} placeholder="Tulis tanggapan atau diskusi…"/></label><button className="primary" disabled={busy}><Send size={14}/>{busy?'Mengirim…':'Kirim komentar'}</button></form>}
+    {roots.length?roots.map(c=>renderComment(c)):<p className="no-comments">Belum ada komentar. Jadilah yang pertama berdiskusi!</p>}
+    {!replyTo&&<form className="comment-form" onSubmit={submit}><h3>Tinggalkan komentar</h3>{!session?.user&&<label>Nama<input required minLength="2" maxLength="80" value={name} onChange={e=>setName(e.target.value)}/></label>}<label>Komentar<textarea required minLength="3" maxLength="1200" rows="3" value={body} onChange={e=>setBody(e.target.value)} placeholder="Tulis tanggapan atau diskusi…"/></label><button className="primary" disabled={busy}><Send size={14}/>{busy?'Mengirim…':'Publikasikan komentar'}</button></form>}
     {message&&<p className="community-message" role="status">{message}</p>}
   </section>;
 }

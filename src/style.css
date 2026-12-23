@@ -971,3 +971,14 @@ header nav button.active:after{content:"";position:absolute;left:0;right:0;botto
  .ig-comment-bubble>.ig-like-button{flex-basis:22px;width:22px;height:23px;font-size:19px}
  .ig-comment-content>.ig-like-count{font-size:9px}
 }
+
+
+/* Prominent shortcut from the embedded preview to the standalone homepage. */
+.embed-original-home-cta{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px auto 18px;padding:16px 18px;max-width:1180px;border:1px solid #d8c0c5;border-radius:16px;background:linear-gradient(115deg,#fff 0%,#f7edf0 100%);box-shadow:0 5px 18px rgba(67,30,39,.10)}
+.embed-original-home-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.embed-original-home-copy b{font-size:14px;line-height:1.35;color:#30242a}
+.embed-original-home-copy small{font-size:12px;line-height:1.5;color:#71636a}
+.embed-original-home-button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 18px;border:0;border-radius:12px;background:#7c293b;color:#fff;font-size:13px;font-weight:800;box-shadow:0 4px 12px rgba(91,28,44,.22);cursor:pointer}
+.embed-original-home-button:focus-visible{outline:3px solid #d69ba8;outline-offset:3px}
+.embed-original-home-button:active{transform:translateY(1px)}
+@media(max-width:600px){.embed-original-home-cta{margin:12px 12px 16px;padding:14px;align-items:stretch;flex-direction:column;gap:12px}.embed-original-home-copy b{font-size:13px}.embed-original-home-copy small{font-size:11px}.embed-original-home-button{width:100%;min-height:50px;font-size:13px}}

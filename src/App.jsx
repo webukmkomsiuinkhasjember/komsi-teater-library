@@ -149,7 +149,9 @@ function App(){
     popup.location.replace(data.signedUrl);
   }
   const openOriginalFromEmbed=(control)=>{
-    const baseUrl=new URL(window.location.href);
+    // Always target the standalone GitHub Pages app, not the Google Sites
+    // host page or the current embedded URL. The embed frame itself stays untouched.
+    const baseUrl=new URL('https://webukmkomsiuinkhasjember.github.io/komsi-teater-library/');
     baseUrl.search='';
     baseUrl.hash='';
     let destination=null;
@@ -173,7 +175,7 @@ function App(){
       else if(/profil|akun/.test(label)) destination.hash='profil';
       else if(/beranda|home|logo/.test(label)) destination.hash='';
     }
-    // Open the destination in a new tab only. Never navigate the embed tab.
+    // Open only a new top-level tab. Never assign location or history in this frame.
     const opened=window.open(destination.toString(),'_blank');
     if(opened) opened.opener=null;
   };

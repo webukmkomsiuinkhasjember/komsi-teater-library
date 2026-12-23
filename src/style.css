@@ -1111,3 +1111,5 @@ header nav button.active:after{content:"";position:absolute;left:0;right:0;botto
 .media-edit-form button:disabled{opacity:.55;cursor:wait}
 .media-tile-copy .media-edit{margin:12px 8px 0 0}
 @media(max-width:560px){.media-edit-form{margin-top:15px;padding:17px 14px;border-radius:11px}.media-edit-heading h3{font-size:18px}.media-edit-actions>*{flex:1}}
+
+.admin-media-stat span{display:block;margin-top:3px;color:#8b7774;font-size:9px;line-height:1.5;font-weight:600}

@@ -157,7 +157,8 @@ function App(){
       if(!data?.success)throw new Error(data?.error||'Pembuatan akun admin gagal.');
       setNewAdminName('');setNewAdminEmail('');setNewAdminPassword('');
       formElement.reset();
-      setNotice('Akun admin '+target+' berhasil dibuat. Admin dapat langsung masuk menggunakan email dan password yang ditetapkan.');\n      await loadAdminAccounts();
+      setNotice('Akun admin '+target+' berhasil dibuat. Admin dapat langsung masuk menggunakan email dan password yang ditetapkan.');
+      await loadAdminAccounts();
     }catch(err){setNotice('Gagal membuat akun admin: '+(err?.message||'Terjadi kesalahan.'));}
     finally{setAdminCreateBusy(false);}
   }

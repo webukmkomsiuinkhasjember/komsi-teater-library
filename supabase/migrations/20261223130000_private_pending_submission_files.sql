@@ -12,7 +12,7 @@ create policy "Members upload own submission PDFs"
 on storage.objects for insert to authenticated
 with check (
   bucket_id = 'theatre-submissions'
-  and name like ('community-submissions/' || (select auth.uid())::text || '/%')
+  and name like ('pending-submissions/' || (select auth.uid())::text || '/%')
   and (metadata ->> 'mimetype') = 'application/pdf'
 );
 

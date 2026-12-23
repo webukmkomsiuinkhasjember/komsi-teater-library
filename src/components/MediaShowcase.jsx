@@ -19,13 +19,15 @@ function youtubeId(value){
 function mediaUrl(path){return path?supabase?.storage.from(BUCKET).getPublicUrl(path).data.publicUrl:null;}
 
 export function MediaShowcase({isAdmin=false,session}){
- const [items,setItems]=useState([]),[type,setType]=useState('photo'),[title,setTitle]=useState(''),[description,setDescription]=useState(''),[youtube,setYoutube]=useState(''),[file,setFile]=useState(null),[published,setPublished]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [items,setItems]=useState([]),[detailId,setDetailId]=useState(()=>window.location.hash.startsWith('#dokumentasi/')?window.location.hash.slice(13):''),[loading,setLoading]=useState(true),[type,setType]=useState('photo'),[title,setTitle]=useState(''),[description,setDescription]=useState(''),[youtube,setYoutube]=useState(''),[file,setFile]=useState(null),[published,setPublished]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  async function load(){
-  if(!supabase)return;
+  if(!supabase){setLoading(false);return;}
+  setLoading(true);
   let q=supabase.from('theatre_media').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false});
   if(!isAdmin)q=q.eq('is_published',true);
   const {data,error}=await q;
   if(error)setMessage('Galeri belum dapat dimuat: '+error.message);else setItems(data||[]);
+  setLoading(false);
  }
  useEffect(()=>{load();},[isAdmin]);
  useEffect(()=>{const sync=()=>setDetailId(window.location.hash.startsWith('#dokumentasi/')?window.location.hash.slice(13):'');window.addEventListener('hashchange',sync);window.addEventListener('popstate',sync);return()=>{window.removeEventListener('hashchange',sync);window.removeEventListener('popstate',sync);};},[]);
@@ -73,6 +75,7 @@ export function MediaShowcase({isAdmin=false,session}){
   </article>
   <div className="media-detail-footer">KOMSI TEATER LIBRARY · UKM KOMUNITAS SENI UIN KHAS JEMBER</div>
  </main>;
+ if(detailId&&loading)return <main className="media-detail-page"><button type="button" className="media-back" onClick={closeDetail}>← Kembali ke galeri</button><div className="media-empty" role="status"><span className="media-loading-spinner" aria-hidden="true"/><p>Memuat dokumentasi…</p></div></main>;
  if(detailId&&!selected)return <main className="media-detail-page"><button type="button" className="media-back" onClick={closeDetail}>← Kembali ke galeri</button><div className="media-empty"><Images size={28}/><p>Dokumentasi tidak ditemukan atau belum dipublikasikan.</p></div></main>;
  return <section className="media-showcase">
   <div className="media-showcase-head"><div><small className="eyebrow">DOKUMENTASI & KARYA</small><h2>Galeri <i>Panggung.</i></h2><p>Foto, poster, dan rekaman perjalanan teater KOMSI.</p></div><span><Images size={22}/></span></div>
@@ -85,7 +88,7 @@ export function MediaShowcase({isAdmin=false,session}){
    <button className="primary" disabled={busy}>{busy?'Menyimpan…':'Tambahkan ke galeri'}</button>
    {message&&<p className="community-message" role="status">{message}</p>}
   </form>}
-  {items.length?<div className="media-grid">{items.map(item=><article className="media-tile" key={item.id}>
+  {loading?<div className="media-empty" role="status"><span className="media-loading-spinner" aria-hidden="true"/><p>Memuat galeri…</p></div>:items.length?<div className="media-grid">{items.map(item=><article className="media-tile" key={item.id}>
    {item.media_type==='youtube'?<div className="media-video"><iframe src={'https://www.youtube-nocookie.com/embed/'+youtubeId(item.youtube_url)} title={item.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>:<button type="button" className={'media-image '+(item.media_type==='poster'?'media-poster':'')} onClick={()=>openDetail(item)} aria-label={'Lihat dokumentasi '+item.title}><img src={mediaUrl(item.media_path)} alt={item.title} loading="lazy"/></button>}
    <div className="media-tile-copy"><small>{item.media_type==='youtube'?'VIDEO YOUTUBE':item.media_type==='poster'?'POSTER KEGIATAN':'FOTO DOKUMENTASI'}</small><h3>{item.title}</h3>{item.description&&<p>{item.description}</p>}<button type="button" className="media-detail-link" onClick={()=>openDetail(item)}>Lihat detail <ExternalLink size={13}/></button>{isAdmin&&<button className="media-delete" onClick={()=>remove(item)}><Trash2 size={14}/> Hapus</button>}</div>
   </article>)}</div>:<div className="media-empty"><Images size={28}/><p>Dokumentasi foto, poster, dan video akan ditampilkan di sini.</p></div>}

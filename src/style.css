@@ -868,3 +868,7 @@ header nav button.active:after{content:"";position:absolute;left:0;right:0;botto
  .comment-reply-form{padding:10px}
  .comment-reply-actions button{min-height:36px}
 }
+
+.comment-tools .comment-delete{display:inline-flex;align-items:center;gap:5px;margin-left:5px;color:#a34a50}
+.comment-tools .comment-delete:disabled{opacity:.55;cursor:wait}
+.comment-tools .comment-delete:hover{color:#7f202c}

@@ -122,19 +122,22 @@ export function MemberProfile({session,onLogin}){
 }
 
 export function MemberHub({session,onLogin,onOpenScript,onResubmit,initialProfileId,initialTab,profileOnly=false,uploadPanel=null}){
-  const [tab,setTab]=useState(initialTab||'feed'),[refreshCounter,setRefreshCounter]=useState(0),[profiles,setProfiles]=useState([]),[scripts,setScripts]=useState([]),[favorites,setFavorites]=useState([]),[following,setFollowing]=useState([]),[followers,setFollowers]=useState([]),[popularity,setPopularity]=useState({}),[search,setSearch]=useState(''),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[lastOpenedProfileId,setLastOpenedProfileId]=useState(null);
+  const [tab,setTab]=useState(initialTab||'feed'),[refreshCounter,setRefreshCounter]=useState(0),[overview,setOverview]=useState({published:0,members:0}),[profiles,setProfiles]=useState([]),[scripts,setScripts]=useState([]),[favorites,setFavorites]=useState([]),[following,setFollowing]=useState([]),[followers,setFollowers]=useState([]),[popularity,setPopularity]=useState({}),[search,setSearch]=useState(''),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[lastOpenedProfileId,setLastOpenedProfileId]=useState(null);
   const uid=session?.user?.id;
   async function load(){
     if(!supabase)return;
     let worksQuery=supabase.from('theatre_scripts').select('id,title,author,year,script_type,created_at,created_by,is_published,submission_status,document_path,theatre_categories(name)').order('created_at',{ascending:false}).limit(100);
     if(uid)worksQuery=worksQuery.or('is_published.eq.true,created_by.eq.'+uid);else worksQuery=worksQuery.eq('is_published',true);
-    const [people,works,likesRows]=await Promise.all([
+    const [people,works,likesRows,publishedCount,memberCount]=await Promise.all([
       supabase.from('profiles').select('id,display_name,bio,avatar_url,created_at').order('display_name').limit(100),
       worksQuery,
-      supabase.from('theatre_script_likes').select('script_id')
+      supabase.from('theatre_script_likes').select('script_id'),
+      supabase.from('theatre_scripts').select('id',{count:'exact',head:true}).eq('is_published',true),
+      supabase.from('profiles').select('id',{count:'exact',head:true})
     ]);
     if(!people.error)setProfiles(people.data||[]);
     if(!works.error)setScripts(works.data||[]);
+    setOverview({published:publishedCount.error?(works.data||[]).filter(x=>x.is_published).length:(publishedCount.count||0),members:memberCount.error?(people.data||[]).length:(memberCount.count||0)});
     if(!likesRows.error){const counts={};(likesRows.data||[]).forEach(row=>counts[row.script_id]=(counts[row.script_id]||0)+1);setPopularity(counts);}
     if(uid){
       const [f,fl,sv]=await Promise.all([
@@ -185,8 +188,8 @@ export function MemberHub({session,onLogin,onOpenScript,onResubmit,initialProfil
       <section className="community-hero">
         <div className="community-hero-copy"><small className="eyebrow">KOMSI · RUANG BERSAMA</small><h1>Ruang <i>Komunitas.</i></h1><p>Temukan penulis, jelajahi karya, dan bangun jejaring kreatif bersama keluarga besar UKM KOMSI.</p><span className="community-live"><i/> RUANG KREATIF TERBUKA UNTUK SEMUA ANGGOTA</span></div>
         <div className="community-overview">
-          <div><b>{scripts.filter(s=>s.is_published).length}</b><span>Naskah terbit</span></div>
-          <div><b>{profiles.length}</b><span>Anggota</span></div>
+          <div><b>{overview.published}</b><span>Naskah terbit</span></div>
+          <div><b>{overview.members}</b><span>Anggota</span></div>
           <div><b>{following.length}</b><span>Diikuti</span></div>
           <div><b>{favorites.length}</b><span>Disimpan</span></div>
         </div>

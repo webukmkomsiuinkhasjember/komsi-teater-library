@@ -1089,3 +1089,25 @@ header nav button.active:after{content:"";position:absolute;left:0;right:0;botto
 .media-loading-spinner{display:inline-block;width:22px;height:22px;border:2px solid #e8d9d5;border-top-color:#842e39;border-radius:50%;animation:media-loading-spin .75s linear infinite;vertical-align:middle}
 @keyframes media-loading-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.media-loading-spinner{animation:none;border-top-color:#842e39}}
+
+
+/* Admin controls and editor for gallery documentation */
+.media-admin-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+.media-edit{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 11px;border:1px solid #e3cbd0;border-radius:8px;background:#fff8f8;color:#812f40;font-size:11px;font-weight:750;cursor:pointer}
+.media-edit:hover{background:#f8e9ec;border-color:#c99aa3}
+.media-edit-form{display:grid;gap:14px;max-width:1040px;margin:20px auto 0;padding:clamp(18px,4vw,30px);border:1px solid #e7d8d4;border-radius:14px;background:#fff;box-shadow:0 10px 28px #30201b0a}
+.media-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.media-edit-heading h3{margin:5px 0 0;color:#38272a;font-size:20px}
+.media-edit-form>label{display:grid;gap:7px;color:#655451;font-size:11px;font-weight:700}
+.media-edit-form input:not([type=checkbox]),.media-edit-form select,.media-edit-form textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid #e7dcd7;border-radius:9px;background:#fffdfc;color:#443536;font:inherit;font-size:12px;outline:none}
+.media-edit-form input:focus,.media-edit-form select:focus,.media-edit-form textarea:focus{border-color:#b77b85;box-shadow:0 0 0 3px #8c293812}
+.media-edit-form label>small{color:#94837e;font-size:10px;font-weight:400;line-height:1.5}
+.media-edit-form .media-publish-check{display:flex;align-items:center;gap:9px}
+.media-edit-form .media-publish-check input{accent-color:#842e39}
+.media-edit-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.media-edit-actions .primary{margin:0}
+.media-edit-cancel,.media-edit-close{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 13px;border:1px solid #e5d9d4;border-radius:8px;background:#fff;color:#756563;font-size:11px;font-weight:700;cursor:pointer}
+.media-edit-close{width:36px;height:36px;padding:0}
+.media-edit-form button:disabled{opacity:.55;cursor:wait}
+.media-tile-copy .media-edit{margin:12px 8px 0 0}
+@media(max-width:560px){.media-edit-form{margin-top:15px;padding:17px 14px;border-radius:11px}.media-edit-heading h3{font-size:18px}.media-edit-actions>*{flex:1}}

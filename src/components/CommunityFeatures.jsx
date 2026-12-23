@@ -66,16 +66,22 @@ export function ScriptComments({scriptId,isAdmin=false,session,onLogin}){
     else{setBody('');setReplyTo(null);await load();setMessage('Komentar berhasil dipublikasikan.');}
     setBusy(false);
   }
-  const roots=comments.filter(c=>!c.parent_id);
   const children=(id)=>comments.filter(c=>c.parent_id===id);
-  function renderComment(c,reply=false){
-    return <article className={'comment '+(reply?'comment-reply':'')} key={c.id}>
+  const roots=comments.filter(c=>!c.parent_id);
+  const replyTarget=comments.find(c=>c.id===replyTo);
+  function renderComment(c,depth=0){
+    return <article className={'comment '+(depth?'comment-reply':'')} key={c.id} style={depth?{marginLeft:'clamp(10px, '+Math.min(depth*14,42)+'px, 42px)',borderLeft:'2px solid #d9b8b5'}:undefined}>
       <div><b>{c.display_name}</b><small>{new Date(c.created_at).toLocaleDateString('id-ID',{dateStyle:'medium'})}</small></div>
       <p>{c.body}</p>
-      <div className="comment-tools">{!reply&&<button type="button" onClick={()=>{setReplyTo(c.id);setBody('');}}>Balas</button>}</div>
-      {!reply&&children(c.id).map(x=>renderComment(x,true))}
-      {replyTo===c.id&&!session?.user&&<div className="comment-login-prompt"><p>Masuk sebagai anggota KOMSI untuk membalas komentar.</p><button type="button" className="primary" onClick={onLogin}>Masuk / Daftar Anggota</button><button type="button" onClick={()=>setReplyTo(null)}>Batal</button></div>}
-      {replyTo===c.id&&session?.user&&<form className="comment-reply-form" onSubmit={submit}><textarea required minLength="3" maxLength="1200" rows="2" value={body} onChange={e=>setBody(e.target.value)} placeholder="Tulis balasan..."/><button className="primary" disabled={busy}>{busy?'Mengirim…':'Kirim balasan'}</button><button type="button" onClick={()=>setReplyTo(null)}>Batal</button></form>}
+      <div className="comment-tools"><button type="button" onClick={()=>{setReplyTo(c.id);setBody('');setMessage('');}}>Balas</button></div>
+      {replyTo===c.id&&<form className="comment-reply-form" onSubmit={submit}>
+        {!session?.user?<div className="comment-login-prompt"><p>Masuk sebagai anggota KOMSI untuk membalas komentar.</p><button type="button" className="primary" onClick={onLogin}>Masuk / Daftar Anggota</button></div>:<>
+          <div className="comment-reply-context">Membalas <b>{c.display_name}</b></div>
+          <textarea required minLength="3" maxLength="1200" rows="2" value={body} onChange={e=>setBody(e.target.value)} placeholder={'Balas '+c.display_name+'…'}/>
+          <div className="comment-reply-actions"><button className="primary" disabled={busy}>{busy?'Mengirim…':'Kirim balasan'}</button><button type="button" onClick={()=>{setReplyTo(null);setBody('');}}>Batal</button></div>
+        </>}
+      </form>}
+      {children(c.id).map(child=>renderComment(child,depth+1))}
     </article>;
   }
   return <section className="comments"><div className="comments-heading"><MessageCircle size={21}/><h2>Diskusi & komentar</h2></div>

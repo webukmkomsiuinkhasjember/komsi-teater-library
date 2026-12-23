@@ -25,7 +25,8 @@ function App(){
   const [adminSection,setAdminSection]=useState('overview'),[adminSearch,setAdminSearch]=useState('');
   const [brandLogoUrl,setBrandLogoUrl]=useState(()=>supabase?.storage.from('theatre-archive').getPublicUrl(KOMSI_LOGO_PATH).data.publicUrl||'');
   const [brandLogoAvailable,setBrandLogoAvailable]=useState(true),[brandLogoFile,setBrandLogoFile]=useState(null),[brandLogoBusy,setBrandLogoBusy]=useState(false);
-  const [newAdminName,setNewAdminName]=useState(''),[newAdminEmail,setNewAdminEmail]=useState(''),[newAdminPassword,setNewAdminPassword]=useState(''),[adminCreateBusy,setAdminCreateBusy]=useState(false);\n  const [adminAccounts,setAdminAccounts]=useState([]),[adminAccountsSummary,setAdminAccountsSummary]=useState({total:0,recentlyActive:0,neverSignedIn:0,managedScripts:0,managedMedia:0}),[adminAccountsBusy,setAdminAccountsBusy]=useState(false),[adminRevokeBusy,setAdminRevokeBusy]=useState('');
+  const [newAdminName,setNewAdminName]=useState(''),[newAdminEmail,setNewAdminEmail]=useState(''),[newAdminPassword,setNewAdminPassword]=useState(''),[adminCreateBusy,setAdminCreateBusy]=useState(false);
+  const [adminAccounts,setAdminAccounts]=useState([]),[adminAccountsSummary,setAdminAccountsSummary]=useState({total:0,recentlyActive:0,neverSignedIn:0,managedScripts:0,managedMedia:0}),[adminAccountsBusy,setAdminAccountsBusy]=useState(false),[adminRevokeBusy,setAdminRevokeBusy]=useState('');
   const role=session?.user?.app_metadata?.role;
   const admin=role==='admin'||role==='super_admin';
   const superAdmin=role==='super_admin';

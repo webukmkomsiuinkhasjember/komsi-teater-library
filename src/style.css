@@ -223,3 +223,20 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .admin-member-card b{font:700 12px Manrope;color:#463633;overflow-wrap:anywhere}
 .admin-member-card small{font-size:9px;line-height:1.5;color:#897a72;overflow-wrap:anywhere}
 @media(max-width:620px){.admin-member-grid{grid-template-columns:1fr}.admin-members-head{align-items:stretch;flex-direction:column}.admin-members-head label{width:100%}}
+
+/* Admin submission review queue */
+.submission-review-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px}
+.submission-review-head h2{margin:0 0 6px}
+.submission-review-head p{margin:0;color:#897a72;font-size:11px;line-height:1.6}
+.submission-review-head>span{flex:0 0 auto;padding:7px 10px;background:#f2e8e3;color:#842e39;font-size:10px;font-weight:700}
+.submission-review-list{display:grid;gap:10px}
+.submission-review-card{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:16px;background:#fff;border:1px solid #e8ddd5}
+.submission-review-info{display:grid;gap:5px;min-width:0}
+.submission-review-info>b{font:700 14px Manrope;color:#463633;overflow-wrap:anywhere}
+.submission-review-info>small{font-size:10px;color:#897a72;overflow-wrap:anywhere}
+.submission-review-info>p{margin:6px 0 0;color:#71635c;font-size:11px;line-height:1.7;white-space:pre-wrap}
+.submission-review-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;flex:0 0 auto}
+.submission-review-actions button{padding:9px 11px;border:1px solid #d8c9c3;background:#fff;color:#842e39;font-size:10px}
+.submission-review-actions .review-approve{background:#7c2934;border-color:#7c2934;color:#fff}
+.submission-review-actions .review-reject{color:#8b3838;border-color:#e4caca}
+@media(max-width:640px){.submission-review-card{flex-direction:column}.submission-review-actions{justify-content:flex-start;width:100%}.submission-review-actions button{flex:1 1 auto}.submission-review-head{align-items:flex-start}}

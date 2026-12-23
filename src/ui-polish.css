@@ -1592,3 +1592,28 @@ header .head-actions button{white-space:nowrap;max-width:100%}
  border:2px solid var(--komsi-panel,#fff)!important;
  box-shadow:none!important;
 }
+
+
+/* Keep avatar previews clean across profile editor and public member cards */
+.profile-photo-field .member-avatar:has(img),
+.public-profile-main>.member-avatar:has(img){
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+ background:transparent!important;
+ overflow:hidden;
+}
+.profile-photo-field .member-avatar img,
+.public-profile-main>.member-avatar img{
+ display:block;
+ width:100%;
+ height:100%;
+ border:0!important;
+ border-radius:50%;
+ object-fit:cover;
+}
+.profile-photo-field .member-avatar:not(:has(img)),
+.public-profile-main>.member-avatar:not(:has(img)){
+ border:2px solid #f0e2df;
+ background:#f5e9e6;
+}

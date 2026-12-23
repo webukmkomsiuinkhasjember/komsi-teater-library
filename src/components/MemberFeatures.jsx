@@ -121,7 +121,7 @@ export function MemberProfile({session,onLogin}){
   </form>;
 }
 
-export function MemberHub({session,onLogin,onOpenScript,onResubmit,initialProfileId,initialTab,profileOnly=false}){
+export function MemberHub({session,onLogin,onOpenScript,onResubmit,initialProfileId,initialTab,profileOnly=false,uploadPanel=null}){
   const [tab,setTab]=useState(initialTab||'feed'),[profiles,setProfiles]=useState([]),[scripts,setScripts]=useState([]),[favorites,setFavorites]=useState([]),[following,setFollowing]=useState([]),[followers,setFollowers]=useState([]),[popularity,setPopularity]=useState({}),[search,setSearch]=useState(''),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[lastOpenedProfileId,setLastOpenedProfileId]=useState(null);
   const uid=session?.user?.id;
   async function load(){
@@ -191,6 +191,7 @@ export function MemberHub({session,onLogin,onOpenScript,onResubmit,initialProfil
           <div><b>{favorites.length}</b><span>Disimpan</span></div>
         </div>
       </section>
+      {session?.user?uploadPanel:<section className="community-upload-invite"><div><small className="eyebrow">PUNYA KARYA?</small><h3>Bagikan naskahmu ke komunitas.</h3><p>Masuk atau buat akun untuk menerbitkan naskah dan membangun portofolio penulis.</p></div><button type="button" onClick={onLogin}>Masuk / Daftar</button></section>}
       <div className="community-section-heading"><div><small className="eyebrow">JELAJAHI KOMUNITAS</small><h2>Temukan ruangmu</h2></div><p>Ikuti aktivitas dan karya para anggota.</p></div>
     </>}
     {!profileOnly&&<div className="member-tabs">{[['feed','Untuk Anda'],['following','Mengikuti'],['explore','Terpopuler'],['saved','Naskah Tersimpan'],['people','Anggota']].map(([key,label])=><button key={key} className={tab===key?'active':''} onClick={()=>setTab(key)}>{label}</button>)}</div>}

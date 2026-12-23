@@ -848,3 +848,23 @@ header nav button.active:after{content:"";position:absolute;left:0;right:0;botto
  .public-profile-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.public-profile-stats span{text-align:center}
 }
 @media(max-width:420px){.community-script-grid,.profile-work-grid{grid-template-columns:1fr}.notification-toolbar button{font-size:8px}.activity-script{padding:11px}}
+
+
+/* Instagram-style unlimited nested comment replies */
+.comment-tools{display:flex;align-items:center;gap:10px;margin-top:2px}
+.comment-tools button{padding:3px 0;border:0;background:transparent;color:#8c2938;font-size:11px;font-weight:750;cursor:pointer}
+.comment-reply-form{display:grid;gap:9px;margin:10px 0 14px;padding:12px;border:1px solid #eee2df;border-radius:11px;background:#fffafa}
+.comment-reply-form textarea{width:100%;min-height:58px;resize:vertical;border:1px solid #e5d9d5;border-radius:9px;padding:10px;font:inherit;font-size:12px;outline:none}
+.comment-reply-form textarea:focus{border-color:#ad7378;box-shadow:0 0 0 3px #8c293814}
+.comment-reply-context{font-size:10px;color:#88766f}
+.comment-reply-context b{color:#8c2938}
+.comment-reply-actions{display:flex;align-items:center;gap:8px}
+.comment-reply-actions button,.comment-reply-form>.comment-login-prompt button{font-size:11px}
+.comment-reply-actions button:not(.primary){border:0;background:transparent;color:#776963;padding:8px}
+.comment-reply{margin-top:9px!important;margin-bottom:9px!important;padding:12px 13px!important;background:#fffdfc!important}
+.comment-reply .comment-reply{border-left-color:#c99a9a!important}
+@media(max-width:760px){
+ .comment-reply{padding:11px!important}
+ .comment-reply-form{padding:10px}
+ .comment-reply-actions button{min-height:36px}
+}

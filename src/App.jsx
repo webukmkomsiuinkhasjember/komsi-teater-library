@@ -90,12 +90,57 @@ function App(){
       setModal(false);setEditing(null);setFile(null);setCover(null);setCoverInfo('');if(coverPreview)URL.revokeObjectURL(coverPreview);setCoverPreview('');await load();setNotice(optimizedCover?'Arsip tersimpan. Artwork '+formatBytes(optimizedCover.size)+' dan sudah di bawah 1 MB.':'Arsip naskah berhasil disimpan.');
     }catch(err){setNotice('Gagal menyimpan: '+err.message);}finally{setSaving(false);}
   }
-  async function togglePublish(x){const next=!x.is_published;const {data,error}=await supabase.from('theatre_scripts').update({is_published:next,submission_status:next?'approved':x.submission_status,published_at:next?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq('id',x.id).select('id,is_published').single();if(error){setNotice('Gagal mengubah publikasi: '+error.message);return;}if(data?.is_published!==next){setNotice('Status publikasi tidak berubah.');return;}await load();setNotice(next?'Naskah berhasil diterbitkan.':'Naskah berhasil disembunyikan.');}
+  async function togglePublish(x){
+    const next=!x.is_published;let promotedPath=null;
+    try{
+      let documentPath=x.document_path||null;
+      if(next&&documentPath?.startsWith('community-submissions/')){
+        const {data:signed,error:signedError}=await supabase.storage.from('theatre-submissions').createSignedUrl(documentPath,120);
+        if(signedError||!signed?.signedUrl)throw signedError||new Error('PDF kiriman privat tidak dapat diakses.');
+        const response=await fetch(signed.signedUrl);
+        if(!response.ok)throw new Error('PDF kiriman gagal diambil untuk proses publikasi.');
+        const blob=await response.blob();
+        if(blob.size>20*1024*1024)throw new Error('Ukuran PDF kiriman melebihi batas 20 MB.');
+        promotedPath='approved-submissions/'+x.id+'/'+Date.now()+'.pdf';
+        const {error:uploadError}=await supabase.storage.from('theatre-archive').upload(promotedPath,blob,{contentType:'application/pdf',upsert:false});
+        if(uploadError)throw uploadError;
+        documentPath=promotedPath;
+      }
+      const update={is_published:next,submission_status:next?'approved':x.submission_status,published_at:next?new Date().toISOString():null,updated_at:new Date().toISOString()};
+      if(documentPath!==x.document_path)update.document_path=documentPath;
+      const {data,error}=await supabase.from('theatre_scripts').update(update).eq('id',x.id).select('id,is_published').single();
+      if(error)throw error;
+      if(data?.is_published!==next)throw new Error('Status publikasi tidak berubah.');
+      if(promotedPath&&x.document_path)await supabase.storage.from('theatre-submissions').remove([x.document_path]);
+      await load();setNotice(next?'Naskah berhasil diterbitkan.':'Naskah berhasil disembunyikan.');
+    }catch(err){
+      if(promotedPath)await supabase.storage.from('theatre-archive').remove([promotedPath]);
+      setNotice('Gagal mengubah publikasi: '+err.message);
+    }
+  }
   async function rejectSubmission(x){if(!confirm('Tolak kiriman naskah “'+x.title+'”?'))return;const {error}=await supabase.from('theatre_scripts').update({is_published:false,submission_status:'rejected',published_at:null,updated_at:new Date().toISOString()}).eq('id',x.id);if(error){setNotice('Gagal menolak kiriman: '+error.message);return;}await load();setNotice('Kiriman naskah ditolak. Anggota akan menerima notifikasi.');}
-  async function remove(x){if(!confirm('Hapus naskah “'+x.title+'”?'))return;const paths=[x.document_path,x.cover_path].filter(Boolean);const {error}=await supabase.from('theatre_scripts').delete().eq('id',x.id);if(error){setNotice(error.message);return;}if(paths.length)await supabase.storage.from('theatre-archive').remove(paths);await load();setNotice('Arsip berhasil dihapus.');}
+  async function remove(x){
+    if(!confirm('Hapus naskah “'+x.title+'”?'))return;
+    const {error}=await supabase.from('theatre_scripts').delete().eq('id',x.id);
+    if(error){setNotice(error.message);return;}
+    const privatePaths=x.document_path?.startsWith('community-submissions/')?[x.document_path]:[];
+    const publicPaths=[x.cover_path,x.document_path&&!x.document_path.startsWith('community-submissions/')?x.document_path:null].filter(Boolean);
+    if(privatePaths.length)await supabase.storage.from('theatre-submissions').remove(privatePaths);
+    if(publicPaths.length)await supabase.storage.from('theatre-archive').remove(publicPaths);
+    await load();setNotice('Arsip berhasil dihapus.');
+  }
   async function addCategory(e){e.preventDefault();const name=catName.trim();if(!name)return;const slug=name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');const {error}=await supabase.from('theatre_categories').insert({name,slug,description:catDesc});if(error){setNotice('Gagal menambah kategori: '+error.message);return;}setCatName('');setCatDesc('');await load();setNotice('Kategori ditambahkan.');}
   async function openDetail(x){window.location.hash='naskah/'+x.id;setPage('detail');if(!admin)await supabase?.from('theatre_view_events').insert({script_id:x.id,page_path:'/naskah/'+x.id});}
-  async function openDocument(path){if(!path||!supabase)return;const popup=window.open('about:blank','_blank');if(!popup){setNotice('Browser memblokir jendela dokumen. Izinkan pop-up untuk website KOMSI lalu coba lagi.');return;}popup.opener=null;popup.document.title='Membuka dokumen KOMSI…';popup.document.body.innerHTML='<p style="font-family:sans-serif;padding:24px">Menyiapkan dokumen naskah…</p>';const {data,error}=await supabase.storage.from('theatre-archive').createSignedUrl(path,3600);if(error||!data?.signedUrl){popup.close();setNotice('Dokumen tidak dapat dibuka: '+(error?.message||'Tautan dokumen tidak tersedia.'));return;}popup.location.replace(data.signedUrl);}
+  async function openDocument(path){
+    if(!path||!supabase)return;
+    const popup=window.open('about:blank','_blank');
+    if(!popup){setNotice('Browser memblokir jendela dokumen. Izinkan pop-up untuk website KOMSI lalu coba lagi.');return;}
+    popup.opener=null;popup.document.title='Membuka dokumen KOMSI…';popup.document.body.innerHTML='<p style="font-family:sans-serif;padding:24px">Menyiapkan dokumen naskah…</p>';
+    const bucket=path.startsWith('community-submissions/')?'theatre-submissions':'theatre-archive';
+    const {data,error}=await supabase.storage.from(bucket).createSignedUrl(path,3600);
+    if(error||!data?.signedUrl){popup.close();setNotice('Dokumen tidak dapat dibuka: '+(error?.message||'Tautan dokumen tidak tersedia.'));return;}
+    popup.location.replace(data.signedUrl);
+  }
   const current=items.find(x=>x.id===window.location.hash.replace('#naskah/',''));
   return <><header><button className="brand" onClick={()=>{setPage('home');history.pushState({},'','#');}}><span className="brand-mark">K</span><span>KOMSI <b>TEATER LIBRARY</b><small>ARSIP & PENGETAHUAN PERTUNJUKAN</small></span></button><nav>{nav.map(([label,key])=><button className={page===key?'active':''} onClick={()=>{setPage(key);if(key==='community')setCommunityTab('feed');history.pushState({},'','#'+(key==='catalog'?'katalog':key));}}>{label}</button>)}</nav><div className="head-actions">{session?.user?<><button onClick={()=>{setCommunityTab('profile');setPage('community');history.pushState({},'','#komunitas');}}>{admin?'Dashboard':(session.user.user_metadata?.display_name||session.user.email?.split('@')[0]||'Akun')}</button><button onClick={async()=>{await supabase.auth.signOut();setSession(null);setPage('home');history.pushState({},'','#');setNotice('Kamu berhasil keluar.');}} aria-label="Keluar"><LogOut size={17}/> Keluar</button></>:<><button onClick={()=>{setAuthMode('signup');setLoginOpen(true)}}>Daftar Gratis</button><button onClick={()=>{setAuthMode('login');setLoginOpen(true)}}><LogIn size={16}/> Masuk</button></>}<NotificationCenter session={session} onOpenScript={id=>{window.location.hash='naskah/'+id;setPage('detail');}} onOpenMember={id=>{const url=new URL(window.location.href);url.searchParams.set('anggota',id);url.hash='komunitas';history.pushState({},'',url);setPage('community');}} onOpenSubmission={()=>{const url=new URL(window.location.href);url.searchParams.delete('anggota');url.hash='komunitas';history.pushState({},'',url);setCommunityTab('profile');setPage('community');}}/><button className="mobile-menu" onClick={()=>setPage('catalog')}><Menu/></button></div></header>
   {page==='home'&&<><section className="hero"><div><small>RUANG ARSIP SENI PERTUNJUKAN</small><h1>Merawat cerita.<br/><i>Menghidupkan panggung.</i></h1><p>Perpustakaan digital naskah, gagasan, dan dokumentasi teater UKM Komunitas Seni UIN KHAS Jember.</p><button className="primary" onClick={()=>setPage('catalog')}>Jelajahi Arsip <ArrowUpRight size={16}/></button></div><div className="hero-seal"><Theater size={44}/><span>TEATER<br/>KOMSI</span></div></section><section className="intro"><small>ARSIP YANG TERUS BERTUMBUH</small><h2>Tempat naskah dan pengetahuan <i>menemukan ruang.</i></h2><p>Menghimpun karya, naskah pertunjukan, dan referensi teater sebagai bagian dari ingatan kolektif serta proses belajar anggota KOMSI.</p></section><PublicSubmission session={session} onLogin={()=>{setAuthMode('login');setLoginOpen(true);}}/><section className="home-script-showcase"><div className="home-showcase-head"><div><small className="eyebrow">PILIHAN PENGELOLA</small><h2>Naskah <i>pilihan.</i></h2><p>Jelajahi karya dan cerita yang tersimpan dalam arsip teater.</p></div><button className="text-link" onClick={()=>setPage('catalog')}>Semua naskah <ArrowUpRight size={15}/></button></div><div className="home-script-grid">{items.filter(x=>x.is_published).slice(0,4).map(x=><article className="home-script-card" key={x.id}><div className="home-script-cover">{x.cover_path?<img src={publicArtworkUrl(x.cover_path)} alt={'Artwork '+x.title}/>:<FileText size={34}/>}</div><small>{x.script_type} · {x.year||'Arsip KOMSI'}</small><h3>{x.title}</h3><p>{x.author||'Penulis belum dicantumkan'}</p><button className="text-link" onClick={()=>openDetail(x)}>Lihat naskah <ArrowUpRight size={14}/></button></article>)}</div>{!items.some(x=>x.is_published)&&<p className="home-showcase-empty">Naskah yang sudah diterbitkan akan tampil di bagian ini.</p>}</section><MediaShowcase isAdmin={admin} session={session}/><section className="home-cta"><div><BookOpen size={28}/><h2>Jelajahi koleksi teater</h2><p>Temukan naskah berdasarkan judul, penulis, kategori, atau tahun.</p></div><button className="primary" onClick={()=>setPage('catalog')}>Buka Katalog</button></section></>}

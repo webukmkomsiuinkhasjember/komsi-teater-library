@@ -990,3 +990,22 @@ header nav button.active:after{content:"";position:absolute;left:0;right:0;botto
 .hero-actions .embed-original-home-button{min-height:44px;padding:0 16px;border:1px solid #e6c3ca;border-radius:9px;background:#fff;color:#7c293b;font-size:11px;font-weight:800;box-shadow:none}
 .hero-actions .embed-original-home-button:hover{background:#f8edf0;border-color:#c98c99}
 @media(max-width:600px){.hero-actions{gap:9px}.hero-actions .primary,.hero-actions .embed-original-home-button{min-height:44px;padding:0 13px;font-size:10px}}
+
+
+/* Mobile embed-home hero: keep both calls to action compact and aligned. */
+@media(max-width:760px){
+  .embed-home .hero{min-height:0;padding:48px 24px 52px;border-radius:22px}
+  .embed-home .hero>div:first-child{width:100%;max-width:none}
+  .embed-home .hero h1{font-size:clamp(35px,8.2vw,46px);line-height:1.08;margin:16px 0}
+  .embed-home .hero p{font-size:13px;line-height:1.75;margin:14px 0 20px}
+  .embed-home .hero-actions{display:flex;align-items:center;justify-content:flex-start;flex-direction:row;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .embed-home .hero-actions .primary,
+  .embed-home .hero-actions .embed-original-home-button{display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;width:auto;min-height:46px;margin:0;padding:0 15px;white-space:nowrap;font-size:11px;border-radius:10px}
+  .embed-home .hero-actions .embed-original-home-button{background:#fff;color:#7c293b;border:1px solid #e6c3ca;box-shadow:none}
+}
+@media(max-width:380px){
+  .embed-home .hero{padding:38px 19px 42px}
+  .embed-home .hero-actions{gap:8px}
+  .embed-home .hero-actions .primary,
+  .embed-home .hero-actions .embed-original-home-button{min-height:43px;padding:0 11px;font-size:10px}
+}

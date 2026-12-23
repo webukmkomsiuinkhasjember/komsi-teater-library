@@ -337,3 +337,12 @@ footer span,footer small{color:#8a817d}
 .community-hub .member-person{border-radius:12px;border-color:#eee8e4;padding:14px}
 @media(max-width:760px){.community-hub{padding-top:24px}.community-hero{grid-template-columns:1fr;gap:22px;margin-bottom:26px;padding:25px 21px;border-radius:16px}.community-overview{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.community-overview>div{min-height:76px;padding:11px 9px}.community-overview b{font-size:22px}.community-overview span{font-size:9px}.community-section-heading{align-items:flex-start;flex-direction:column;gap:5px}.community-hub>.member-tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:10px}.community-hub>.member-tabs button{flex:0 0 auto}.community-hub .member-section{padding:17px}}
 @media(max-width:430px){.community-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.community-overview>div{min-height:68px}.community-hub .member-directory{grid-template-columns:1fr}.community-live{font-size:8px;letter-spacing:.04em}}
+
+
+/* Community contribution panel placement */
+.community-upload-invite{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 30px;padding:20px 23px;border:1px solid #eadbd7;border-radius:15px;background:linear-gradient(110deg,#fff 0%,#f8f0ed 100%)}
+.community-upload-invite h3{margin:5px 0 5px;color:#302624;font:800 17px Manrope}
+.community-upload-invite p{margin:0;color:#80736d;font-size:11px;line-height:1.7}
+.community-upload-invite button{flex:0 0 auto;border:0;border-radius:9px;padding:12px 18px;background:#8c2938;color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+.community-hub .community-submit{margin:0 0 30px;padding:22px;border:1px solid #eadfda;border-radius:15px;background:#fff;box-shadow:0 5px 22px #31211b08}
+@media(max-width:560px){.community-upload-invite{align-items:flex-start;flex-direction:column;padding:18px}.community-upload-invite button{width:100%}.community-hub .community-submit{padding:16px}}

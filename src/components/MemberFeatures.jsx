@@ -159,9 +159,12 @@ export function MemberHub({session,onLogin,onOpenScript,initialProfileId,initial
   },[scripts,tab,following,popularity]);
   async function openOwnSubmission(path){
     if(!uid||!path||!path.startsWith('pending-submissions/'+uid+'/'))return;
+    const popup=window.open('about:blank','_blank');
+    if(!popup){setMessage('Browser memblokir jendela dokumen. Izinkan pop-up lalu coba lagi.');return;}
+    popup.opener=null;
     const {data,error}=await supabase.storage.from('theatre-submissions').createSignedUrl(path,300);
-    if(error||!data?.signedUrl){setMessage('Dokumen kiriman belum dapat dibuka: '+(error?.message||'Tautan tidak tersedia.'));return;}
-    window.open(data.signedUrl,'_blank','noopener,noreferrer');
+    if(error||!data?.signedUrl){popup.close();setMessage('Dokumen kiriman belum dapat dibuka: '+(error?.message||'Tautan tidak tersedia.'));return;}
+    popup.location.replace(data.signedUrl);
   }
   async function openProfile(person){
     setSelected(person);

@@ -180,8 +180,19 @@ export function MemberHub({session,onLogin,onOpenScript,onResubmit,initialProfil
     if(r.error)setMessage(r.error.message);else await load();setBusy(false);
   }
   const profileWorks=selected?scripts.filter(s=>s.created_by===selected.id&&s.is_published):[];
-  return <main className="content member-hub">
-    <small className="eyebrow">{profileOnly?'AKUN ANGGOTA':'KOMUNITAS ANGGOTA'}</small><h1>{profileOnly?<>Profil <i>Saya.</i></>:<>Ruang <i>Komunitas.</i></>}</h1><p className="lead">{profileOnly?'Kelola identitas, keamanan akun, dan portofolio naskah yang kamu terbitkan.':'Temukan penulis, ikuti aktivitas anggota, dan bangun jejaring kreatif di KOMSI.'}</p>
+  return <main className={`content member-hub ${profileOnly?'profile-hub':'community-hub'}`}>
+    {profileOnly?<><small className="eyebrow">AKUN ANGGOTA</small><h1>Profil <i>Saya.</i></h1><p className="lead">Kelola identitas, keamanan akun, dan portofolio naskah yang kamu terbitkan.</p></>:<>
+      <section className="community-hero">
+        <div className="community-hero-copy"><small className="eyebrow">KOMSI · RUANG BERSAMA</small><h1>Ruang <i>Komunitas.</i></h1><p>Temukan penulis, jelajahi karya, dan bangun jejaring kreatif bersama keluarga besar UKM KOMSI.</p><span className="community-live"><i/> RUANG KREATIF TERBUKA UNTUK SEMUA ANGGOTA</span></div>
+        <div className="community-overview">
+          <div><b>{scripts.filter(s=>s.is_published).length}</b><span>Naskah terbit</span></div>
+          <div><b>{profiles.length}</b><span>Anggota</span></div>
+          <div><b>{following.length}</b><span>Diikuti</span></div>
+          <div><b>{favorites.length}</b><span>Disimpan</span></div>
+        </div>
+      </section>
+      <div className="community-section-heading"><div><small className="eyebrow">JELAJAHI KOMUNITAS</small><h2>Temukan ruangmu</h2></div><p>Ikuti aktivitas dan karya para anggota.</p></div>
+    </>}
     {!profileOnly&&<div className="member-tabs">{[['feed','Untuk Anda'],['following','Mengikuti'],['explore','Terpopuler'],['saved','Naskah Tersimpan'],['people','Anggota']].map(([key,label])=><button key={key} className={tab===key?'active':''} onClick={()=>setTab(key)}>{label}</button>)}</div>}
     {tab==='profile'&&<><MemberProfile session={session} onLogin={onLogin}/><section className="member-section"><h2>Portofolio & Status Kiriman</h2>{scripts.filter(s=>s.created_by===uid).map(s=><article className="member-script-row" key={s.id}><div><b>{s.title}</b><small>{s.script_type} · {s.year||'—'} · {s.submission_status==='pending'?'Menunggu moderasi':s.submission_status==='rejected'?'Ditolak / perlu perbaikan':s.is_published?'Sudah terbit':'Draft'}</small></div>{s.is_published&&<button onClick={()=>onOpenScript?.(s)}>Lihat ↗</button>}{!s.is_published&&s.document_path?.startsWith('pending-submissions/')&&<button onClick={()=>openOwnSubmission(s.document_path)}>Lihat PDF kiriman ↗</button>}{s.submission_status==='rejected'&&<button type="button" onClick={()=>onResubmit?.(s)}>Ajukan versi perbaikan ↗</button>}</article>)}{!scripts.some(s=>s.created_by===uid)&&<p className="member-empty">Kiriman naskahmu akan muncul di sini beserta status moderasinya.</p>}</section></>}
     {tab==='saved'&&<section className="member-section"><h2>Naskah Favorit</h2>{favorites.length?favorites.map(s=><article className="member-script-row" key={s.id}><div><b>{s.title}</b><small>{s.author||'Penulis belum dicantumkan'} · {s.script_type}</small></div><button onClick={()=>onOpenScript?.(s)}>Baca naskah ↗</button></article>):<p className="member-empty">Belum ada naskah yang disimpan.</p>}</section>}

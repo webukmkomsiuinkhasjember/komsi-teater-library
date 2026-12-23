@@ -141,11 +141,11 @@ export function ScriptComments({scriptId,isAdmin=false,session,onLogin}){
         <div className="ig-comment-content">
           <div className="ig-comment-bubble"><b>{name}</b>{editing===c.id?<div className="ig-edit-box"><textarea value={editBody} maxLength="1200" onChange={e=>setEditBody(e.target.value)}/><div><button type="button" onClick={()=>saveEdit(c)}>Simpan</button><button type="button" onClick={()=>{setEditing(null);setEditBody('');}}>Batal</button></div></div>:<span className="ig-comment-text">{c.body}</span>}<button type="button" className={'ig-like-button '+(liked?'liked':'')} aria-label={liked?'Batal suka komentar':'Sukai komentar'} disabled={liking===c.id} onClick={()=>toggleLike(c)}><span>{liked?'♥':'♡'}</span></button></div>
           <div className="ig-comment-meta"><span>{relativeTime(c.created_at)}</span><button type="button" onClick={()=>{setReplyTo(c.id);setBody('');setMessage('');}}>Balas</button>{mine&&editing!==c.id&&<button type="button" onClick={()=>{setEditing(c.id);setEditBody(c.body);setReplyTo(null);}}>Edit</button>}{(mine||isAdmin)&&<button type="button" disabled={deleting===c.id} onClick={()=>deleteComment(c)}>{deleting===c.id?'Menghapus…':'Hapus'}</button>}</div>
+          {likeCount>0&&<div className="ig-like-count">{likeCount} suka</div>}
           {replyTo===c.id&&<form className="ig-reply-composer" onSubmit={submit}><span className="ig-reply-label">Membalas {name}</span><textarea required minLength="3" maxLength="1200" rows="2" value={body} onChange={e=>setBody(e.target.value)} placeholder="Tambahkan balasan…"/><div><button type="submit" disabled={busy}>{busy?'Mengirim…':'Kirim'}</button><button type="button" onClick={()=>{setReplyTo(null);setBody('');}}>Batal</button></div></form>}
           {children(c.id).map(child=>renderComment(child,depth+1))}
         </div>
       </div>
-      {likeCount>0&&<div className="ig-like-count">{likeCount} suka</div>}
     </article>;
   }
   return <section className="comments ig-comments">

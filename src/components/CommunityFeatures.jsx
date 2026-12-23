@@ -45,8 +45,8 @@ export function PublicSubmission({session,onLogin,initialSubmission,onResubmitte
   </section>;
 }
 
-export function ScriptComments({scriptId,isAdmin=false,session}){
-  const [comments,setComments]=useState([]),[name,setName]=useState(''),[body,setBody]=useState('');
+export function ScriptComments({scriptId,isAdmin=false,session,onLogin}){
+  const [comments,setComments]=useState([]),[body,setBody]=useState('');
   const [message,setMessage]=useState(''),[busy,setBusy]=useState(false),[replyTo,setReplyTo]=useState(null);
   async function load(){
     if(!scriptId||!supabase)return;
@@ -55,11 +55,15 @@ export function ScriptComments({scriptId,isAdmin=false,session}){
   }
   useEffect(()=>{load();if(!scriptId||!supabase)return;const channel=supabase.channel('theatre-comments-'+scriptId).on('postgres_changes',{event:'*',schema:'public',table:'theatre_comments',filter:'script_id=eq.'+scriptId},()=>load()).subscribe();return()=>{supabase.removeChannel(channel);};},[scriptId,session?.user?.id]);
   async function submit(e){
-    e.preventDefault();if(busy||!body.trim())return;if(!supabase){setMessage('Koneksi database belum tersedia.');return;}setBusy(true);setMessage('');
-    const payload={script_id:scriptId,display_name:(session?.user?.user_metadata?.display_name||name||'Anggota KOMSI').trim(),body:body.trim(),status:'approved',author_id:session?.user?.id||null,parent_id:replyTo||null};
+    e.preventDefault();
+    if(!session?.user){onLogin?.();setMessage('Masuk ke akun anggota KOMSI untuk mengirim komentar.');return;}
+    if(busy||!body.trim())return;
+    if(!supabase){setMessage('Koneksi database belum tersedia.');return;}
+    setBusy(true);setMessage('');
+    const payload={script_id:scriptId,display_name:(session.user.user_metadata?.display_name||session.user.email?.split('@')[0]||'Anggota KOMSI').trim(),body:body.trim(),status:'approved',author_id:session.user.id,parent_id:replyTo||null};
     const {error}=await supabase.from('theatre_comments').insert(payload);
     if(error)setMessage('Komentar gagal dikirim: '+error.message);
-    else{setName('');setBody('');setReplyTo(null);await load();setMessage('Komentar berhasil dipublikasikan.');}
+    else{setBody('');setReplyTo(null);await load();setMessage('Komentar berhasil dipublikasikan.');}
     setBusy(false);
   }
   const roots=comments.filter(c=>!c.parent_id);
@@ -70,12 +74,13 @@ export function ScriptComments({scriptId,isAdmin=false,session}){
       <p>{c.body}</p>
       <div className="comment-tools">{!reply&&<button type="button" onClick={()=>{setReplyTo(c.id);setBody('');}}>Balas</button>}</div>
       {!reply&&children(c.id).map(x=>renderComment(x,true))}
-      {replyTo===c.id&&<form className="comment-reply-form" onSubmit={submit}><textarea required minLength="3" maxLength="1200" rows="2" value={body} onChange={e=>setBody(e.target.value)} placeholder="Tulis balasan..."/>{!session?.user&&<input required minLength="2" maxLength="80" value={name} onChange={e=>setName(e.target.value)} placeholder="Nama kamu"/>}<button className="primary" disabled={busy}>{busy?'Mengirim…':'Kirim balasan'}</button><button type="button" onClick={()=>setReplyTo(null)}>Batal</button></form>}
+      {replyTo===c.id&&!session?.user&&<div className="comment-login-prompt"><p>Masuk sebagai anggota KOMSI untuk membalas komentar.</p><button type="button" className="primary" onClick={onLogin}>Masuk / Daftar Anggota</button><button type="button" onClick={()=>setReplyTo(null)}>Batal</button></div>}
+      {replyTo===c.id&&session?.user&&<form className="comment-reply-form" onSubmit={submit}><textarea required minLength="3" maxLength="1200" rows="2" value={body} onChange={e=>setBody(e.target.value)} placeholder="Tulis balasan..."/><button className="primary" disabled={busy}>{busy?'Mengirim…':'Kirim balasan'}</button><button type="button" onClick={()=>setReplyTo(null)}>Batal</button></form>}
     </article>;
   }
   return <section className="comments"><div className="comments-heading"><MessageCircle size={21}/><h2>Diskusi & komentar</h2></div>
     {roots.length?roots.map(c=>renderComment(c)):<p className="no-comments">Belum ada komentar. Jadilah yang pertama berdiskusi!</p>}
-    {!replyTo&&<form className="comment-form" onSubmit={submit}><h3>Tinggalkan komentar</h3>{!session?.user&&<label>Nama<input required minLength="2" maxLength="80" value={name} onChange={e=>setName(e.target.value)}/></label>}<label>Komentar<textarea required minLength="3" maxLength="1200" rows="3" value={body} onChange={e=>setBody(e.target.value)} placeholder="Tulis tanggapan atau diskusi…"/></label><button className="primary" disabled={busy}><Send size={14}/>{busy?'Mengirim…':'Publikasikan komentar'}</button></form>}
+    {!replyTo&&(session?.user?<form className="comment-form" onSubmit={submit}><h3>Tinggalkan komentar</h3><label>Komentar<textarea required minLength="3" maxLength="1200" rows="3" value={body} onChange={e=>setBody(e.target.value)} placeholder="Tulis tanggapan atau diskusi…"/></label><button className="primary" disabled={busy}><Send size={14}/>{busy?'Mengirim…':'Publikasikan komentar'}</button></form>:<div className="comment-login-prompt"><h3>Ingin ikut berdiskusi?</h3><p>Komentar hanya dapat ditulis oleh anggota yang sudah masuk ke akun KOMSI.</p><button type="button" className="primary" onClick={onLogin}>Masuk / Daftar Anggota</button></div>)}
     {message&&<p className="community-message" role="status">{message}</p>}
   </section>;
 }

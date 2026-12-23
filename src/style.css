@@ -200,3 +200,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+.catalog-pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin:28px 0 8px}
+.catalog-pagination button{border:1px solid #d8c9c3;background:#fff;color:#842e39;padding:10px 14px;font-size:11px}
+.catalog-pagination button:disabled{opacity:.4;cursor:not-allowed}
+.catalog-pagination span{font-size:11px;color:#786b64;font-variant-numeric:tabular-nums}
+@media(max-width:420px){.catalog-pagination{gap:8px}.catalog-pagination button{padding:9px 10px}.catalog-pagination span{font-size:10px}}

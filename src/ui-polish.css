@@ -223,3 +223,24 @@ footer{gap:20px;flex-wrap:wrap}
  .ig-comment-reply .ig-comment-meta{font-size:9px;gap:9px}
  .ig-comment-reply .ig-comment-meta button{font-size:9px}
 }
+
+
+/* Keep the like action attached to its own comment bubble. */
+.ig-comment-main{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:start;gap:10px}
+.ig-comment-reply .ig-comment-main{grid-template-columns:30px minmax(0,1fr)}
+.ig-comment-bubble{display:inline-block;width:auto;max-width:100%;}
+.ig-comment-bubble>b{display:inline;margin:0 7px 0 0}
+.ig-comment-text{display:inline;white-space:pre-wrap;overflow-wrap:anywhere}
+.ig-comment-bubble>.ig-like-button{display:inline-flex;vertical-align:baseline;align-items:center;justify-content:center;width:22px;height:22px;margin:0 0 0 8px;padding:0;border:0;background:transparent;color:#8e7d7e;font-size:19px;line-height:1;cursor:pointer}
+.ig-comment-bubble>.ig-like-button.liked{color:#d33b55}
+.ig-comment-bubble>.ig-like-button:disabled{opacity:.5}
+.ig-comment-reply .ig-comment-bubble>.ig-like-button{width:20px;height:20px;font-size:17px}
+.ig-like-count{margin:3px 0 0 48px}
+.ig-comment-reply .ig-like-count{margin-left:38px}
+@media(max-width:600px){
+ .ig-comment-main{grid-template-columns:32px minmax(0,1fr);gap:7px}
+ .ig-comment-reply .ig-comment-main{grid-template-columns:27px minmax(0,1fr);gap:6px}
+ .ig-comment-bubble>.ig-like-button{width:20px;height:20px;margin-left:6px;font-size:18px}
+ .ig-like-count{margin-left:39px}
+ .ig-comment-reply .ig-like-count{margin-left:33px}
+}

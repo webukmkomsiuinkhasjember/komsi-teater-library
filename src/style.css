@@ -1083,3 +1083,9 @@ header nav button.active:after{content:"";position:absolute;left:0;right:0;botto
 .media-original-link{display:inline-flex;margin-top:18px;color:#842e39;font-size:12px;font-weight:700;text-decoration:none}
 .media-image{width:100%;padding:0;border:0;cursor:pointer}
 @media(max-width:560px){.media-detail-page{padding:22px 14px 44px}.media-detail-copy{padding:22px 18px}.media-detail-visual>img{max-height:75vh}.media-detail-top{gap:12px}}
+
+
+/* Lightweight loading feedback for gallery and direct detail links. */
+.media-loading-spinner{display:inline-block;width:22px;height:22px;border:2px solid #e8d9d5;border-top-color:#842e39;border-radius:50%;animation:media-loading-spin .75s linear infinite;vertical-align:middle}
+@keyframes media-loading-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.media-loading-spinner{animation:none;border-top-color:#842e39}}
